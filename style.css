@@ -1192,3 +1192,8 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
   .audit{padding-top:14px!important}
   .audit .h2{margin-top:0!important}
 }
+
+/* 12. header: solid behind the bar itself, fade only below it */
+.nav.scrolled::before{
+  background:linear-gradient(to bottom,rgba(244,248,253,.992) 0%,rgba(244,248,253,.992) 74%,rgba(244,248,253,.55) 88%,rgba(244,248,253,0) 100%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.02)!important;backdrop-filter:blur(28px) saturate(1.02)!important}
