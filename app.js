@@ -345,6 +345,16 @@
   /* the map: dots rush in from every edge and lock into the land, then the countries resolve */
   whenSeen(document.querySelector('.world'), function(w){
     if(reduce){ w.classList.add('live'); return; }
+    if(window.innerWidth < 760){
+      var ds = w.querySelectorAll('.wdot');
+      [].slice.call(ds).forEach(function(d, i){
+        if(!d.animate) return;
+        d.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],
+          {duration:700, delay:250 + i*130, easing:'cubic-bezier(.2,1.14,.3,1)', fill:'both'});
+      });
+      setTimeout(function(){ w.classList.add('live'); }, 250 + ds.length*130 + 300);
+      return;
+    }
     var field = w.querySelector('.dotfield');
     var qs = w.querySelectorAll('.dq');
     if(!field || !qs.length || !field.animate){ w.classList.add('live'); return; }
