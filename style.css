@@ -1275,3 +1275,8 @@ html.js .wcard.in{opacity:1;transform:translateY(0) scale(1)}
 .scale-block:first-child{padding-top:0!important}
 .scale-block:last-child{padding-bottom:0!important}
 .hero-rest .scale,.hero-grid .scale{margin-top:44px!important}
+
+/* 22. results entrance must win over the earlier static override */
+html.js .wcard{opacity:0!important;transform:translateY(28px) scale(.96)!important;transform-origin:50% 60%!important;
+  transition:opacity 620ms ease-out,transform 680ms cubic-bezier(.22,.68,.16,1)!important}
+html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important}
