@@ -1280,3 +1280,18 @@ html.js .wcard.in{opacity:1;transform:translateY(0) scale(1)}
 html.js .wcard{opacity:0!important;transform:translateY(28px) scale(.96)!important;transform-origin:50% 60%!important;
   transition:opacity 620ms ease-out,transform 680ms cubic-bezier(.22,.68,.16,1)!important}
 html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important}
+
+/* 23. header: solid band, hard bottom edge, no fade, nothing shows through */
+.nav::before{display:none!important}
+.nav{background:transparent!important}
+.nav.scrolled{background:#DDEDFC!important;border-bottom:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* 24. stats: bigger gaps, hairline dividers back */
+.scale-block{padding:30px 0!important;border-top:1px solid rgba(11,74,133,.12)!important}
+.scale-block:first-child{border-top:0!important;padding-top:0!important}
+.scale-block:last-child{padding-bottom:0!important}
+
+/* 25. years timeline: fill the full 2019-2026 range, slowly */
+.sc .tl-track i{transition:transform 2600ms cubic-bezier(.25,.6,.2,1)!important}
+.sc .tl-dot{transition:left 2600ms cubic-bezier(.25,.6,.2,1),opacity .35s ease!important}
