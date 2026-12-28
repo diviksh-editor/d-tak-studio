@@ -1197,3 +1197,9 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 .nav.scrolled::before{
   background:linear-gradient(to bottom,rgba(244,248,253,.992) 0%,rgba(244,248,253,.992) 74%,rgba(244,248,253,.55) 88%,rgba(244,248,253,0) 100%)!important;
   -webkit-backdrop-filter:blur(28px) saturate(1.02)!important;backdrop-filter:blur(28px) saturate(1.02)!important}
+
+/* 13. free review: a little clearance under the sticky header on phone */
+@media(max-width:760px){
+  section:has(.audit){padding-top:20px!important}
+  .audit{padding-top:16px!important}
+}
