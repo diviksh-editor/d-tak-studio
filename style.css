@@ -218,7 +218,7 @@ html.js .rv.in{opacity:1;transform:none}
 
 
 /* ---------- hero: asymmetric opening composition ---------- */
-.hero{position:relative;background:radial-gradient(120% 95% at 84% 4%,rgba(111,182,255,.30) 0%,rgba(111,182,255,0) 58%),radial-gradient(70% 60% at 4% 0%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 62%),linear-gradient(168deg,#E2EFFE 0%,#EBF4FE 40%,#F6FAFF 76%,#FFFFFF 100%);padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(28px,3.4vw,52px);overflow:hidden}
+.hero{position:relative;background:radial-gradient(120% 95% at 84% 4%,rgba(111,182,255,.30) 0%,rgba(111,182,255,0) 58%),radial-gradient(70% 60% at 4% 0%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 62%),linear-gradient(168deg,#E2EFFE 0%,#EBF4FE 40%,#F6FAFF 76%,#FFFFFF 100%);padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(44px,4.6vw,70px);overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.58fr);gap:clamp(18px,3vw,48px);align-items:start}
 .kicker{display:inline-block;font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#0B4A85;background:var(--accent-soft);border-radius:999px;padding:8px 12px}
 .hero .h1{margin-top:clamp(20px,2.8vw,38px);max-width:100%}
