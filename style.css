@@ -1309,3 +1309,22 @@ html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important
   transition:opacity .55s ease-out;filter:none!important;stroke-linejoin:round}
 .world-map--phone.live .pcty{opacity:1}
 .world-map--phone .mflag{display:none!important}
+
+/* 25. desktop map uses the same flag-cut build as the phone map */
+.world-map--desk .pcty{transform-box:fill-box;transform-origin:center;opacity:0}
+.world-map--desk.live .pcty{animation:pctyin .85s cubic-bezier(.2,1.14,.3,1) forwards}
+.world-map--desk.live .pcty--ca{animation-delay:.05s}
+.world-map--desk.live .pcty--us{animation-delay:.22s}
+.world-map--desk.live .pcty--gb{animation-delay:.40s}
+.world-map--desk.live .pcty--de{animation-delay:.56s}
+.world-map--desk.live .pcty--es{animation-delay:.70s}
+.world-map--desk.live .pcty--ng{animation-delay:.84s}
+.world-map--desk{display:none}
+@media (min-width:760px){.world-map--phone{display:none!important}.world-map--desk{display:block!important}}
+@media (max-width:759px){.world-map--desk{display:none!important}}
+
+/* --- v103: desktop map sits at a sane height, all six countries inside it --- */
+.world-map--desk{width:100%;height:clamp(340px,32vw,500px);display:block;margin:0 auto}
+
+/* --- v103: no dead band between the map legend and the next section --- */
+#world{padding-bottom:clamp(18px,2.2vw,32px)}
