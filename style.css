@@ -1017,3 +1017,20 @@ html,body{overflow-x:hidden;max-width:100%}
 .hero{background:linear-gradient(166deg,#B3D2F2 0%,#C3DDF7 28%,#D5E8FA 56%,#E6F2FD 80%,#F3FAFF 100%)!important}
 .hero::after{display:none!important}
 .hero::before{background:radial-gradient(circle,rgba(48,116,198,.44) 0%,rgba(48,116,198,.16) 44%,rgba(48,116,198,0) 70%)!important;filter:blur(10px)!important}
+
+/* --- stats: three separate horizontal blocks --- */
+.scale{display:flex!important;flex-direction:column;gap:12px;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important}
+.scale-block{display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:16px;
+  background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.75);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 22px 44px -34px rgba(11,74,133,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.scale-block .sc-n{font:700 clamp(26px,3vw,34px)/1 'Fredoka One',Inter,sans-serif;color:#0B4A85;flex:none;min-width:2.6em}
+.scale-block .sc-body{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.scale-block .sc-l{font:600 10.5px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#5B7189}
+.scale-block .tl{max-width:none;width:100%}
+.scale-block .sc-flags{display:flex;flex-wrap:wrap;gap:6px}
+.scale-block .sc-flags .fl{width:22px;height:15px;border-radius:3px;box-shadow:0 2px 6px -3px rgba(17,24,39,.5)}
+@media (max-width:900px){
+  .scale-block{padding:14px 16px;gap:14px}
+  .scale-block .sc-n{min-width:2.2em}
+  .scale-block .sc-flags .fl{width:20px;height:14px}
+}
