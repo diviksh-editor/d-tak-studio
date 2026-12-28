@@ -579,17 +579,15 @@
   io.observe(scale);
 })();
 
-/* --- map: a small rounded flag chip at each country's own spot, streaming in --- */
+/* --- map: flag map. Each of the six countries is filled with its own flag, --- */
+/* --- drawn at true 3:2 proportions and clipped to the country's own shape. --- */
 (function(){
   var svg = document.querySelector('.world-map--phone');
   if(!svg) return;
   var NS = 'http://www.w3.org/2000/svg';
   var names = { ca:'Canada', us:'United States', gb:'United Kingdom', de:'Germany', es:'Spain', ng:'Nigeria' };
-  var pos = { ca:[0.34,0.70], us:[0.46,0.56], gb:[0.52,0.46], de:[0.56,0.50], es:[0.46,0.56], ng:[0.50,0.52] };
   var order = ['ca','us','gb','de','es','ng'];
   var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
-  var g = document.createElementNS(NS,'g');
-  g.setAttribute('class','mflags');
   var n = 0;
   order.forEach(function(k){
     var p = svg.querySelector('.pcty--' + k);
@@ -599,38 +597,37 @@
     var b = p.getBBox();
     p.style.removeProperty('display');
     if(!b || !b.width) return;
-    var f = pos[k] || [0.5,0.5];
-    var w = 68, h = 45, pad = 4;
-    var cx = b.x + b.width * f[0], cy = b.y + b.height * f[1];
-    var x = cx - w/2, y = cy - h/2;
-    var cp = document.createElementNS(NS,'clipPath');
-    cp.setAttribute('id','mfc-' + k);
-    var cr = document.createElementNS(NS,'rect');
-    cr.setAttribute('x', x); cr.setAttribute('y', y);
-    cr.setAttribute('width', w); cr.setAttribute('height', h);
-    cr.setAttribute('rx', 10); cr.setAttribute('ry', 10);
-    cp.appendChild(cr);
-    defs.appendChild(cp);
-    var chip = document.createElementNS(NS,'g');
-    chip.setAttribute('class','mflag');
-    chip.setAttribute('clip-path','url(#mfc-' + k + ')');
-    var bg = document.createElementNS(NS,'rect');
-    bg.setAttribute('x', x); bg.setAttribute('y', y);
-    bg.setAttribute('width', w); bg.setAttribute('height', h);
-    bg.setAttribute('fill', '#ffffff');
-    chip.appendChild(bg);
-    var fl = src.cloneNode(true);
-    fl.removeAttribute('class');
-    fl.setAttribute('x', x + pad); fl.setAttribute('y', y + pad);
-    fl.setAttribute('width', w - pad*2); fl.setAttribute('height', h - pad*2);
-    fl.setAttribute('preserveAspectRatio','none');
-    chip.appendChild(fl);
-    chip.style.transitionDelay = (n * 190) + 'ms';
-    g.appendChild(chip);
+    var bw = b.width, bh = b.height;
+    // cover-fit the 3:2 flag over the country box, centred, so nothing is stretched
+    var fw = Math.max(bw, bh * 1.5);
+    var fh = fw * 2 / 3;
+    var fx = b.x + (bw - fw) / 2;
+    var fy = b.y + (bh - fh) / 2;
+    var pat = document.createElementNS(NS,'pattern');
+    pat.setAttribute('id','fm-' + k);
+    pat.setAttribute('patternUnits','userSpaceOnUse');
+    pat.setAttribute('x', fx.toFixed(2));
+    pat.setAttribute('y', fy.toFixed(2));
+    pat.setAttribute('width', fw.toFixed(2));
+    pat.setAttribute('height', fh.toFixed(2));
+    var g = document.createElementNS(NS,'g');
+    g.setAttribute('transform','translate(' + fx.toFixed(2) + ',' + fy.toFixed(2) + ') scale(' + (fw/3).toFixed(4) + ',' + (fh/2).toFixed(4) + ')');
+    [].slice.call(src.childNodes).forEach(function(ch){
+      if(ch.nodeType === 1) g.appendChild(ch.cloneNode(true));
+    });
+    pat.appendChild(g);
+    defs.appendChild(pat);
+    p.style.setProperty('fill','url(#fm-' + k + ')','important');
+    p.style.setProperty('fill-opacity','1','important');
+    p.style.setProperty('stroke','#0B4A85','important');
+    p.style.setProperty('stroke-width','2.2','important');
+    p.style.setProperty('stroke-opacity','.5','important');
+    p.style.setProperty('paint-order','stroke','important');
+    p.style.setProperty('filter','drop-shadow(0 4px 8px rgba(11,74,133,.22))','important');
+    p.style.transitionDelay = (n * 220) + 'ms';
     n++;
   });
   if(!n) return;
-  svg.appendChild(g);
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce || !('IntersectionObserver' in window)){ svg.classList.add('live'); return; }
   var io = new IntersectionObserver(function(es){
@@ -638,26 +635,4 @@
   }, {threshold:.2});
   io.observe(svg);
   setTimeout(function(){ svg.classList.add('live'); }, 2600);
-})();
-
-/* --- results cards: reveal on scroll, staggered down the section --- */
-(function(){
-  var cards = [].slice.call(document.querySelectorAll('.wcard'));
-  if(!cards.length) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce || !('IntersectionObserver' in window)){
-    cards.forEach(function(c){ c.classList.add('in'); });
-    return;
-  }
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, {threshold:0.12});
-  cards.forEach(function(c){ io.observe(c); });
-  setTimeout(function(){
-    cards.forEach(function(c){
-      if(c.classList.contains('in')) return;
-      var r = c.getBoundingClientRect();
-      if(r.top < window.innerHeight) c.classList.add('in');
-    });
-  }, 2500);
 })();
