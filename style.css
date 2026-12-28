@@ -619,7 +619,7 @@ body{
     radial-gradient(60% 16% at 92% 60%, rgba(111,182,255,.28) 0%, rgba(111,182,255,0) 64%),
     radial-gradient(70% 18% at 16% 78%, rgba(147,197,253,.30) 0%, rgba(147,197,253,0) 62%),
     radial-gradient(64% 18% at 86% 94%, rgba(111,182,255,.34) 0%, rgba(111,182,255,0) 64%),
-    linear-gradient(180deg,#E9F3FE 0%,#F3F9FF 14%,#FBFDFF 32%,#F1F7FE 52%,#FBFDFF 72%,#EFF6FD 88%,#E7F1FD 100%);
+    linear-gradient(180deg,#CFE3FA 0%,#DCEBFB 14%,#E7F2FD 32%,#D5E7FA 52%,#E9F3FD 72%,#D2E6FA 88%,#C6DEF8 100%);
   background-repeat:no-repeat;background-size:100% 100%;background-attachment:scroll;
 }
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -774,3 +774,190 @@ html.wa.ready .st-l,html.wa.ready .mark,html.wa.ready .wcat{transition:none}
 
 /* --- world, v48: hairline separation so neighbouring flag fills read as separate countries --- */
 .world-map .cty-line path{fill:none;stroke:#fff;stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
+
+/* ================= v50 ================= */
+
+/* 2. header: frosted, never a white band */
+.nav{background:transparent!important;border-bottom:0!important;box-shadow:none!important;
+  backdrop-filter:blur(14px) saturate(1.12);-webkit-backdrop-filter:blur(14px) saturate(1.12)}
+.nav.scrolled{background:rgba(255,255,255,.05)!important;border-bottom:0!important;box-shadow:none!important;
+  backdrop-filter:blur(20px) saturate(1.18);-webkit-backdrop-filter:blur(20px) saturate(1.18)}
+
+/* 1. stats: a rail beside the hero type, alive */
+.hero-grid{align-items:stretch}
+.scale{margin:0!important;border:0!important;padding:0!important;max-width:none!important;display:flex;align-items:center}
+.scale-row{display:flex!important;flex-direction:column;width:100%;gap:0;overflow:hidden;
+  border:1px solid rgba(255,255,255,.62)!important;border-radius:22px;
+  background:rgba(255,255,255,.40);
+  backdrop-filter:blur(18px) saturate(1.12);-webkit-backdrop-filter:blur(18px) saturate(1.12);
+  box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 30px 64px -44px rgba(11,74,133,.7)}
+.sc{display:block!important;padding:clamp(15px,1.7vw,21px) clamp(16px,1.7vw,22px)!important;
+  border:0!important;border-top:1px solid rgba(11,74,133,.10)!important;min-width:0}
+.sc:first-child{border-top:0!important}
+.sc-n{font:400 clamp(30px,3.3vw,42px)/0.9 'Fredoka One',Inter,sans-serif!important;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;display:block}
+.sc-l{display:block;margin-top:5px;font:600 10px/1.25 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.sc .tl{width:100%!important;max-width:none!important;margin-top:11px;display:flex;flex-direction:column;gap:6px}
+.sc .tl-track{position:relative;display:block;height:3px;border-radius:3px;background:rgba(11,74,133,.16);overflow:visible!important}
+.sc .tl-track i{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:3px;
+  background:linear-gradient(90deg,#0B4A85,#6FB6FF);transform:scaleX(0);transform-origin:left;
+  transition:transform 1600ms cubic-bezier(.22,.68,.16,1)}
+.scale.live .tl-track i{transform:scaleX(1)}
+.sc .tl-dot{position:absolute;top:50%;left:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;
+  background:#0B4A85;box-shadow:0 0 0 3px rgba(111,182,255,.32);opacity:0;
+  transition:left 1600ms cubic-bezier(.22,.68,.16,1),opacity .35s ease}
+.scale.live .tl-dot{left:100%;opacity:1}
+.sc .tl-years{display:flex;justify-content:space-between;font:600 9px/1 Inter,sans-serif;letter-spacing:.12em;color:rgba(75,85,99,.9);font-variant-numeric:tabular-nums}
+.sc-flags{display:flex;gap:4px;margin-top:12px}
+.sc-flags .fl{width:17px;height:11px;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(17,24,39,.12);
+  transition:transform .55s var(--ease-out),opacity .45s ease}
+html.js .scale:not(.live) .sc-flags .fl{opacity:0;transform:translateY(7px) scale(.8)}
+.scale.live .sc-flags .fl:nth-child(2){transition-delay:90ms}
+.scale.live .sc-flags .fl:nth-child(3){transition-delay:180ms}
+.scale.live .sc-flags .fl:nth-child(4){transition-delay:270ms}
+.scale.live .sc-flags .fl:nth-child(5){transition-delay:360ms}
+.scale.live .sc-flags .fl:nth-child(6){transition-delay:450ms}
+
+/* 4. cards: frosted panels that lift off the field */
+.card,.rev,.rev-lead,.report{
+  background:rgba(255,255,255,.66)!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  backdrop-filter:blur(20px) saturate(1.16);-webkit-backdrop-filter:blur(20px) saturate(1.16);
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 3px 8px rgba(11,74,133,.07),0 44px 74px -46px rgba(11,74,133,.8)!important}
+
+/* 7. reviews: one featured card, compact grid beneath */
+.revs--lead{display:grid!important;gap:clamp(14px,1.8vw,20px)}
+.revs--lead .rev-lead{border:0!important;border-radius:26px;padding:clamp(26px,3.2vw,42px)!important;
+  display:flex;flex-direction:column;gap:clamp(16px,2vw,24px)}
+.revs--lead .rev-lead blockquote{max-width:26ch}
+.revs--lead .rev-lead figcaption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.revs--lead .rev-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:clamp(14px,1.8vw,20px);
+  border:0!important;margin:0!important}
+.revs--lead .rev{display:flex!important;flex-direction:column;gap:12px;border:0!important;border-radius:20px;
+  padding:clamp(20px,2.2vw,26px)!important}
+.revs--lead .rev:nth-child(odd),.revs--lead .rev:nth-child(even){padding-left:clamp(20px,2.2vw,26px)!important;padding-right:clamp(20px,2.2vw,26px)!important;border-right:0!important}
+.revs--lead .rev figcaption{margin-top:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.revs--lead .place{display:inline-flex;align-items:center;gap:6px}
+
+/* 6. countries: one compact line under the map */
+.world{max-width:1020px!important}
+.ctyline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 26px;margin-top:clamp(16px,2.2vw,28px)}
+.cyl{display:inline-flex;align-items:center;gap:8px;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.02em;color:var(--ink-2)}
+.cyl-f{display:inline-block;width:18px;height:12px;border-radius:2px;overflow:hidden;flex:none;
+  box-shadow:0 0 0 1px rgba(17,24,39,.14),0 2px 5px -2px rgba(17,24,39,.35)}
+.cyl-f .fl{width:100%;height:100%;display:block;border-radius:0}
+
+/* 8. closing frame */
+.closing{padding-top:clamp(84px,10vw,140px)!important}
+.closing-shot .hv-card{left:clamp(14px,2vw,24px)!important;bottom:clamp(14px,2vw,24px)!important;right:auto!important;
+  max-width:calc(100% - 2*clamp(14px,2vw,24px))}
+
+@media (max-width:760px){
+  /* stats: one compact strip, not three stacked blocks */
+  .hero-grid{gap:18px}
+  .scale{margin-top:2px!important}
+  .scale-row{flex-direction:row;border-radius:16px}
+  .sc{flex:1 1 0;padding:11px 9px!important;border-top:0!important;border-left:1px solid rgba(11,74,133,.10)!important}
+  .sc:first-child{border-left:0!important}
+  .sc-n{font-size:clamp(20px,6.2vw,26px)!important}
+  .sc-l{font-size:8px;letter-spacing:.07em;margin-top:4px;line-height:1.15}
+  .sc .tl{margin-top:8px;gap:4px}
+  .sc .tl-years{font-size:7px;letter-spacing:.02em}
+  .sc-flags{gap:3px;margin-top:9px;flex-wrap:wrap}
+  .sc-flags .fl{width:12px;height:8px}
+  .world-map{height:clamp(190px,50vw,235px)}
+  .ctyline{gap:9px 16px;margin-top:14px}
+  .cyl{font-size:11.5px;gap:6px}
+  .cyl-f{width:16px;height:11px}
+  .revs--lead .rev-grid{grid-template-columns:1fr}
+}
+
+@media (min-width:761px){
+  .hero-grid{grid-template-columns:minmax(0,1.5fr) minmax(280px,.55fr)!important;align-items:center;gap:clamp(24px,3.4vw,56px)!important}
+}
+
+@media (min-width:761px){
+  .hero .wrap{padding-right:var(--pad)!important}
+}
+
+/* ============ v50 ============ */
+
+/* --- their own logo file, unmasked, in header and footer --- */
+.brand img{width:34px!important;height:34px!important;border-radius:50%;flex:none;object-fit:contain}
+
+/* --- intro: stage holds the fly, inner holds the slide, mark is the badge --- */
+.intro-stage{will-change:transform}
+.intro-inner{display:block!important;position:relative;width:clamp(64px,8.4vw,88px)!important;height:clamp(64px,8.4vw,88px)!important;gap:0!important;will-change:transform}
+.intro-mark{position:relative!important;display:block;width:100%!important;height:100%!important}
+.intro-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;border-radius:50%}
+.intro-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+.intro-word{position:absolute!important;left:calc(100% + clamp(12px,1.8vw,20px));top:50%;transform:translateY(-50%);
+  font:400 clamp(24px,3.6vw,34px)/1 'Fredoka One',Inter,sans-serif;letter-spacing:-.02em;color:var(--ink);opacity:0;white-space:nowrap}
+
+/* --- hero: first frame is the headline and the two buttons, nothing else --- */
+.hero-grid{display:block}
+.hero-first{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 168px);padding-bottom:clamp(16px,3vw,40px)}
+.hero .h1{margin-top:0}
+.hero-first .hero-cta{margin-top:clamp(36px,5vw,64px)}
+.hero-rest{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px);align-items:start;margin-top:clamp(28px,4vw,56px)}
+.hero-rest .hero-sub{margin:0;max-width:40ch;padding-top:6px}
+.hero-rest .scale{margin:0!important;padding:0!important;border-top:0!important;max-width:none!important}
+@media (max-width:900px){
+  .hero-first{min-height:calc(100svh - 132px)}
+  .hero-rest{grid-template-columns:1fr;gap:clamp(22px,4vw,32px)}
+  .hero-rest .hero-sub{max-width:none}
+}
+
+/* --- world: dots stream in from the edges and lock into the land, then the map resolves --- */
+.dotfield{opacity:0;pointer-events:none}
+.dotfield.on{opacity:1}
+.dq{transform-box:fill-box}
+.dq1{transform:translate(-190px,-120px)}
+.dq2{transform:translate(190px,-120px)}
+.dq3{transform:translate(-190px,120px)}
+.dq4{transform:translate(190px,120px)}
+html.js .world .cty,html.js .world .cty-line{opacity:.12}
+.world.live .cty,.world.live .cty-line{opacity:1;transition:opacity .9s cubic-bezier(.22,.68,.16,1)}
+html.js .world .ctyline{opacity:0;transform:translateY(10px)}
+.world.live .ctyline{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.22,.68,.16,1),transform .8s cubic-bezier(.22,.68,.16,1)}
+
+/* --- motion: continuous, slow, obvious --- */
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes drift2{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero-rest .scale{animation:drift 8s ease-in-out infinite}
+.ctyline .cyl{animation:drift2 6.5s ease-in-out infinite}
+.ctyline .cyl:nth-child(2){animation-delay:-1.1s}
+.ctyline .cyl:nth-child(3){animation-delay:-2.2s}
+.ctyline .cyl:nth-child(4){animation-delay:-3.3s}
+.ctyline .cyl:nth-child(5){animation-delay:-4.4s}
+.ctyline .cyl:nth-child(6){animation-delay:-5.5s}
+.hero::before{transform:translateY(calc(var(--hy,0) * 1px))}
+.world{transform:translateY(calc(var(--wy,0) * 1px))}
+.wcard .shot{transform:translateY(calc(var(--sy,0) * 1px))}
+.foot{position:relative;overflow:hidden}
+.foot::before{content:"";position:absolute;top:-60%;left:0;width:38%;height:220%;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.075) 50%,rgba(255,255,255,0) 100%);
+  transform:rotate(9deg);animation:footsweep 13s linear infinite}
+@keyframes footsweep{0%{transform:translateX(-120%) rotate(9deg)}100%{transform:translateX(420%) rotate(9deg)}}
+.foot>*{position:relative;z-index:1}
+.btn:hover{transform:translateY(-3px) scale(1.025)}
+.rev:hover{transform:translateY(-5px) scale(1.006)}
+.cyl{transition:transform .35s cubic-bezier(.22,.68,.16,1)}
+.cyl:hover{transform:translateY(-4px) scale(1.04)}
+
+/* --- scroll stagger for every section --- */
+html.js .mv{opacity:0;transform:translateY(24px)}
+html.js .mv.in{opacity:1;transform:none;
+  transition:opacity .9s cubic-bezier(.22,.68,.16,1),transform .9s cubic-bezier(.22,.68,.16,1)}
+@media (prefers-reduced-motion:reduce){
+  html.js .mv,html.js .world .cty,html.js .world .cty-line,html.js .world .ctyline{opacity:1!important;transform:none!important}
+  .hero-rest .scale,.ctyline .cyl,.foot::before{animation:none!important}
+  .hero::before,.world,.wcard .shot{transform:none!important}
+}
+
+.world-map{contain:paint;overflow:hidden}
+.intro{overflow:hidden}
+.intro-word{max-width:calc(100vw - 120px)}
+html,body{overflow-x:hidden;max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+.world .pin{display:none!important}
