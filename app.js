@@ -638,3 +638,25 @@
   }, {threshold:.2});
   io.observe(svg);
 })();
+
+/* --- results cards: reveal on scroll, staggered down the section --- */
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.wcard'));
+  if(!cards.length) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce || !('IntersectionObserver' in window)){
+    cards.forEach(function(c){ c.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  cards.forEach(function(c){ io.observe(c); });
+  setTimeout(function(){
+    cards.forEach(function(c){
+      if(c.classList.contains('in')) return;
+      var r = c.getBoundingClientRect();
+      if(r.top < window.innerHeight) c.classList.add('in');
+    });
+  }, 2500);
+})();
