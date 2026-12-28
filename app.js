@@ -294,10 +294,10 @@
       if(reduce) return;
       var shot = card.querySelector('.shot'), img = card.querySelector('.shot img');
       if(shot && shot.animate){
-        shot.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}], {duration:950, easing:easeS, fill:'both'});
+        shot.animate([{opacity:0},{opacity:1}], {duration:520, easing:'ease-out', fill:'both'});
       }
       if(img && img.animate){
-        img.animate([{transform:'scale(1.09) translateY(14px)'},{transform:'scale(1) translateY(0)'}], {duration:1250, easing:easeS, fill:'both'});
+        img.animate([{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:700, easing:'ease-out', fill:'both'});
       }
     });
   });
@@ -363,13 +363,9 @@
   whenSeen(document.querySelector('.world'), function(w){
     if(reduce){ w.classList.add('live'); return; }
     if(window.innerWidth < 760){
-      var ds = w.querySelectorAll('.wdot');
-      [].slice.call(ds).forEach(function(d, i){
-        if(!d.animate) return;
-        d.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],
-          {duration:700, delay:250 + i*130, easing:'cubic-bezier(.2,1.14,.3,1)', fill:'both'});
-      });
-      setTimeout(function(){ w.classList.add('live'); }, 250 + ds.length*130 + 300);
+      var pm = w.querySelector('.world-map--phone');
+      if(pm) pm.classList.add('live');
+      w.classList.add('live');
       return;
     }
     var field = w.querySelector('.dotfield');
