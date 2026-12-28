@@ -1237,3 +1237,13 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 @media(max-width:900px){
   .hero-rest .scale,.hero-grid .scale{margin-top:clamp(26px,7vw,34px)!important}
 }
+
+/* 16. stats: full width, no dividers; header logo without the disc */
+@media(max-width:900px){
+  .hero-rest{display:block!important}
+  .hero-rest .scale,.hero-grid .scale{width:100%!important;max-width:none!important;padding:0!important;margin-left:0!important;margin-right:0!important}
+  .scale-block{border-top:0!important;padding-left:0!important;padding-right:0!important}
+  .scale-block .sc-n{min-width:auto!important;margin-right:16px!important}
+  .scale-block .sc-body{flex:1 1 auto!important;width:auto!important}
+}
+.nav .brand img{background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;width:34px!important;height:auto!important}
