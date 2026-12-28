@@ -1085,3 +1085,15 @@ html,body{overflow-x:hidden;max-width:100%}
   .wrap,.sec,.hero{max-width:100%;overflow-x:clip}
   .report,.audit{max-width:100%!important}
 }
+
+/* --- v59: no hard edge on the header blur, soft footer glow, social logos --- */
+.nav{background:transparent!important;border-bottom:0!important;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,0) 100%)}
+.nav.scrolled{background:linear-gradient(to bottom,rgba(255,255,255,.10),rgba(255,255,255,0))!important;box-shadow:none!important}
+.foot::before{background:radial-gradient(55% 70% at 30% 0%,rgba(255,255,255,.055) 0%,rgba(255,255,255,.02) 45%,rgba(255,255,255,0) 75%)!important;
+  transform:none!important;animation:footglow 16s ease-in-out infinite alternate!important;width:80%!important;left:-10%!important;top:-30%!important;height:160%!important}
+@keyframes footglow{0%{opacity:.5;transform:translateX(0)}100%{opacity:1;transform:translateX(28%)}}
+.foot ul a{display:inline-flex;align-items:center;gap:9px}
+.soc-ico{width:16px;height:16px;flex:none;color:#9CA3AF}
+.foot ul a:hover .soc-ico{color:#fff}
