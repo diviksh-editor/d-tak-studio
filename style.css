@@ -1034,3 +1034,54 @@ html,body{overflow-x:hidden;max-width:100%}
   .scale-block .sc-n{min-width:2.2em}
   .scale-block .sc-flags .fl{width:20px;height:14px}
 }
+
+/* --- v57: phone map with flags inside each boundary, no dots --- */
+.world-map--phone .pcty{transform-box:fill-box;transform-origin:center;opacity:0;
+  filter:drop-shadow(0 6px 10px rgba(11,74,133,.22))}
+.world-map--phone.live .pcty{animation:pctyin .85s cubic-bezier(.2,1.14,.3,1) forwards}
+.world-map--phone.live .pcty--ca{animation-delay:.05s}
+.world-map--phone.live .pcty--us{animation-delay:.22s}
+.world-map--phone.live .pcty--gb{animation-delay:.40s}
+.world-map--phone.live .pcty--de{animation-delay:.56s}
+.world-map--phone.live .pcty--es{animation-delay:.70s}
+.world-map--phone.live .pcty--ng{animation-delay:.84s}
+@keyframes pctyin{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+@media (max-width:759px){ .world-map--phone{height:auto} .ctyline{display:none!important} }
+@media (prefers-reduced-motion:reduce){ .world-map--phone .pcty{opacity:1!important;animation:none!important} }
+
+/* --- v57: one soft shadow on cards, no dark corners --- */
+.card,.rev,.rev-lead,.report,.scale-block{
+  box-shadow:0 16px 34px -26px rgba(10,22,38,.34),0 2px 5px -3px rgba(10,22,38,.12)!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+}
+.card:hover,.rev:hover{box-shadow:0 24px 46px -28px rgba(10,22,38,.42),0 3px 8px -4px rgba(10,22,38,.14)!important}
+
+/* --- v57: reviews all equal, lift only on interaction --- */
+.revs--lead .rev-lead{border-top:0!important;padding:20px!important;border-radius:16px;
+  background:rgba(255,255,255,.66);display:flex;flex-direction:column;gap:12px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .32s cubic-bezier(.22,.68,.16,1),box-shadow .32s ease}
+.revs--lead .rev-lead .stars{font-size:13px!important;letter-spacing:2px!important;color:#F5A524}
+.revs--lead .rev-lead blockquote{margin:0!important;font:600 15px/1.45 Inter,sans-serif!important;letter-spacing:0!important;max-width:none!important;color:var(--ink)}
+.revs--lead .rev-lead:hover{transform:translateY(-8px) scale(1.03)}
+.rev:hover,.rev:active{transform:translateY(-8px) scale(1.03)}
+
+/* --- v57: results cards flow, no dead gap, clean reveal --- */
+@media (max-width:760px){
+  .wcard{grid-template-columns:1fr!important;gap:14px!important;padding:22px 0!important;align-items:start!important}
+  .wcard .body{padding:0!important;gap:8px!important;flex:none!important}
+  .wcard .shot{aspect-ratio:16/10;border-radius:14px}
+}
+.wcard{box-shadow:none!important}
+
+/* --- v58: closing image joins the work group; audit card stays inside the margins --- */
+.closing-shot{margin:clamp(22px,4vw,34px) 0 0!important;border-radius:16px;overflow:hidden;position:relative}
+.sec.closing{display:none!important}
+@media (max-width:760px){
+  .audit{display:block!important}
+  .audit .report{width:auto!important;max-width:100%!important;margin:18px 0 0!important;padding:16px!important;
+    border:1px solid rgba(255,255,255,.72)!important;border-radius:16px!important;box-sizing:border-box}
+  .audit .report .rrow{grid-template-columns:1fr auto;gap:10px}
+  .audit .report .rrow .v{text-align:right}
+  .wrap,.sec,.hero{max-width:100%;overflow-x:clip}
+  .report,.audit{max-width:100%!important}
+}
