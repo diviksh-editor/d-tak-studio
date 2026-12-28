@@ -579,22 +579,74 @@
   io.observe(scale);
 })();
 
-/* --- map: the six countries are picked out with a deeper fill and a clear --- */
-/* --- outline over the plain world, and they light up one at a time. --- */
+/* --- map: flag map. Each of the six countries is filled with its own flag --- */
+/* --- at true proportions, cut to the country's own shape by the fill itself. --- */
 (function(){
   var svg = document.querySelector('.world-map--phone');
   if(!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var names = { ca:'Canada', us:'United States', gb:'United Kingdom', de:'Germany', es:'Spain', ng:'Nigeria' };
   var order = ['ca','us','gb','de','es','ng'];
+  var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
   var n = 0;
   order.forEach(function(k){
     var p = svg.querySelector('.pcty--' + k);
-    if(!p) return;
+    var src = document.querySelector('svg.fl[aria-label="' + names[k] + ' flag"]');
+    if(!p || !src) return;
     p.style.setProperty('display','inline','important');
-    p.style.setProperty('fill','#A9C9EC','important');
+    var b = p.getBBox();
+    var full = { x:b.x, y:b.y, width:b.width, height:b.height };
+    // the flag is sized to the country's main landmass, not to outlying islands,
+    // so the flag reads at phone size instead of showing one corner of it
+    var d = p.getAttribute('d') || '';
+    var subs = d.split(/(?=[Mm])/).filter(function(t){ return t.trim().length > 8; });
+    if(subs.length > 1){
+      var best = null, bestArea = 0, probe = document.createElementNS(NS,'path');
+      probe.setAttribute('visibility','hidden');
+      p.parentNode.appendChild(probe);
+      subs.forEach(function(sub){
+        probe.setAttribute('d', sub);
+        var bb = probe.getBBox();
+        var ar = bb.width * bb.height;
+        if(ar > bestArea){ bestArea = ar; best = bb; }
+      });
+      probe.parentNode.removeChild(probe);
+      if(best && best.width > 0) b = best;
+    }
+    var vb = (src.getAttribute('viewBox') || '0 0 3 2').split(/[ ,]+/).map(Number);
+    var vx = vb[0]||0, vy = vb[1]||0, vw = vb[2]||3, vh = vb[3]||2;
+    // cover-fit: one uniform scale, so the flag keeps its own proportions
+    // cover-fit on the country's main landmass: the tile is exactly the flag box,
+    // so the flag can never repeat, and its proportions are never distorted
+    var sc = Math.max(b.width/vw, b.height/vh);
+    var fw = vw*sc, fh = vh*sc;
+    var fx = b.x + (b.width - fw)/2;
+    var fy = b.y + (b.height - fh)/2;
+    // the tile spans the whole country (islands included) so nothing repeats;
+    // outside the flag box the land stays plain
+    var tx = fx, ty = fy, tw = fw, th = fh;
+    // the tile is exactly the flag box, and the flag is drawn from the tile's
+    // own origin, so it can never magnify or drift with the country's bbox
+    var pat = document.createElementNS(NS,'pattern');
+    pat.setAttribute('id','fm-' + k);
+    pat.setAttribute('patternUnits','userSpaceOnUse');
+    pat.setAttribute('patternContentUnits','userSpaceOnUse');
+    pat.setAttribute('x', tx.toFixed(2));
+    pat.setAttribute('y', ty.toFixed(2));
+    pat.setAttribute('width', tw.toFixed(2));
+    pat.setAttribute('height', th.toFixed(2));
+    var g = document.createElementNS(NS,'g');
+    g.setAttribute('transform','translate(' + (fx - tx - vx*sc).toFixed(3) + ',' + (fy - ty - vy*sc).toFixed(3) + ') scale(' + sc.toFixed(5) + ')');
+    [].slice.call(src.childNodes).forEach(function(ch){
+      if(ch.nodeType === 1) g.appendChild(ch.cloneNode(true));
+    });
+    pat.appendChild(g);
+    defs.appendChild(pat);
+    p.style.setProperty('fill','url(#fm-' + k + ')','important');
     p.style.setProperty('fill-opacity','1','important');
     p.style.setProperty('stroke','#0B4A85','important');
-    p.style.setProperty('stroke-width','2.4','important');
-    p.style.setProperty('stroke-opacity','.6','important');
+    p.style.setProperty('stroke-width','2.6','important');
+    p.style.setProperty('stroke-opacity','.7','important');
     p.style.setProperty('stroke-linejoin','round','important');
     p.style.setProperty('paint-order','stroke','important');
     n++;
