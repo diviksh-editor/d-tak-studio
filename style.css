@@ -755,3 +755,19 @@ html.wa.ready .st-l,html.wa.ready .mark,html.wa.ready .wcat{transition:none}
 .pin-dot::after{inset:-3px;border-width:1.5px}
 .world-map .dots{fill:#CBE0F6}
 .world-map .cty{stroke-width:1}
+
+/* --- world, v14: full-bleed map, flag fills that keep their proportions --- */
+.world-bleed{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);overflow:hidden}
+.world{position:relative;margin:clamp(22px,3vw,40px) auto 0;max-width:1600px}
+.world-map{width:100%;height:auto;display:block}
+.world-map .cty{stroke:#fff;stroke-width:1.1;paint-order:stroke;stroke-linejoin:round;filter:drop-shadow(0 8px 14px rgba(11,74,133,.18))}
+.world-map .cty--chip{stroke-width:1}
+.world-map .cty-fill{filter:drop-shadow(0 8px 14px rgba(11,74,133,.22))}
+.world-map .cty-chip{filter:drop-shadow(0 3px 6px rgba(17,24,39,.35))}
+.sc .tl{max-width:100%}
+
+/* --- world, v15: phone width zooms the map instead of shrinking it to a strip --- */
+@media (max-width:760px){
+  .world{max-width:none;margin-top:clamp(14px,3vw,22px)}
+  .world-map{height:clamp(230px,58vw,300px);width:100%}
+}
