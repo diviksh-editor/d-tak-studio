@@ -31,6 +31,16 @@
   var blocks = document.querySelectorAll('.card, .stat, .flag, .res, .panel, .wcard, .rev, .audit, .about-stats div, .values span, .q, .kpi, .head, .lede, .report');
   blocks.forEach(function(b,n){ b.classList.add('rv'); b.style.transitionDelay = (n%4)*60 + 'ms'; io.observe(b); });
 
+  /* intro: one deliberate sequence, then float settles in */
+  requestAnimationFrame(function(){
+    document.documentElement.classList.add('ready');
+  });
+
+  /* safety: never leave content hidden, even if the observer never fires */
+  setTimeout(function(){
+    document.querySelectorAll('.rv, .h1, .h2').forEach(function(e){ e.classList.add('in'); });
+  }, 1600);
+
   /* counters */
   function count(el){
     var target=parseFloat(el.dataset.count), dec=parseInt(el.dataset.dec||'0',10);
