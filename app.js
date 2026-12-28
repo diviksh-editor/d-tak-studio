@@ -578,3 +578,47 @@
   }, {threshold:.25});
   io.observe(scale);
 })();
+
+/* --- map: a small rounded flag chip at each country's own spot, streaming in --- */
+(function(){
+  var svg = document.querySelector('.world-map--phone');
+  if(!svg) return;
+  var pos = { ca:[0.34,0.70], us:[0.46,0.56], gb:[0.52,0.46], de:[0.55,0.50], es:[0.46,0.56], ng:[0.50,0.52] };
+  var order = ['ca','us','gb','de','es','ng'];
+  var NS = 'http://www.w3.org/2000/svg';
+  var g = document.createElementNS(NS,'g');
+  g.setAttribute('class','mflags');
+  var count = 0;
+  order.forEach(function(k){
+    var p = svg.querySelector('.pcty--'+k);
+    if(!p) return;
+    var b = p.getBBox();
+    if(!b || !b.width) return;
+    var f = pos[k] || [0.5,0.5];
+    var w = 68, h = 45;
+    var cx = b.x + b.width * f[0];
+    var cy = b.y + b.height * f[1];
+    var r = document.createElementNS(NS,'rect');
+    r.setAttribute('x', (cx - w/2).toFixed(1));
+    r.setAttribute('y', (cy - h/2).toFixed(1));
+    r.setAttribute('width', w);
+    r.setAttribute('height', h);
+    r.setAttribute('rx', 10);
+    r.setAttribute('ry', 10);
+    r.setAttribute('fill', p.getAttribute('fill') || ('url(#pf-' + k + ')'));
+    r.setAttribute('stroke', '#ffffff');
+    r.setAttribute('stroke-width', 5);
+    r.setAttribute('class', 'mflag');
+    r.style.transitionDelay = (count * 190) + 'ms';
+    g.appendChild(r);
+    count++;
+  });
+  if(!count) return;
+  svg.appendChild(g);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce || !('IntersectionObserver' in window)){ svg.classList.add('live'); return; }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.disconnect(); } });
+  }, {threshold:.2});
+  io.observe(svg);
+})();
