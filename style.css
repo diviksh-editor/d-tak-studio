@@ -1185,3 +1185,10 @@ html.js .wcard.in{opacity:1}
 .scale-block:first-child{border-top:0!important;padding-top:0!important}
 .scale-block .sc-flags .fl{transition:none!important;opacity:1!important;transform:none!important}
 html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!important}
+
+/* 11. free review: heading closer to the card above on phone */
+@media(max-width:760px){
+  section:has(.audit){padding-top:0!important}
+  .audit{padding-top:14px!important}
+  .audit .h2{margin-top:0!important}
+}
