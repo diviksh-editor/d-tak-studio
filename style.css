@@ -1097,3 +1097,17 @@ html,body{overflow-x:hidden;max-width:100%}
 .foot ul a{display:inline-flex;align-items:center;gap:9px}
 .soc-ico{width:16px;height:16px;flex:none;color:#9CA3AF}
 .foot ul a:hover .soc-ico{color:#fff}
+
+/* --- v60: header blur fades out, no seam; footer social marks --- */
+.nav{background:transparent!important;border-bottom:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  -webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
+.nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-26px;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(238,246,254,0),rgba(238,246,254,0));
+  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 56%,rgba(0,0,0,.55) 78%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 56%,rgba(0,0,0,.55) 78%,rgba(0,0,0,0) 100%);
+  transition:background 300ms linear,backdrop-filter 300ms linear,-webkit-backdrop-filter 300ms linear}
+.nav.scrolled{background:transparent!important;box-shadow:none!important}
+.nav.scrolled::before{background:linear-gradient(to bottom,rgba(238,246,254,.94) 0%,rgba(238,246,254,.72) 58%,rgba(238,246,254,.28) 82%,rgba(238,246,254,0) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(1.08);backdrop-filter:blur(22px) saturate(1.08)}
