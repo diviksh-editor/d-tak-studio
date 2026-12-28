@@ -509,7 +509,6 @@
       es.forEach(function(e){ if(e.isIntersecting){ el.classList.add('live'); io.disconnect(); } });
     }, {threshold:.2});
     io.observe(el);
-    setTimeout(function(){ el.classList.add('live'); }, 2200);
   });
   [].slice.call(document.querySelectorAll('.tl-years .yr')).forEach(function(el){
     var from = +el.dataset.from || 2019, to = +el.dataset.to || 2026;
@@ -519,7 +518,7 @@
       es.forEach(function(e){
         if(!e.isIntersecting || done) return;
         done = true; io.disconnect();
-        var t0 = performance.now(), dur = 1500;
+        var t0 = performance.now(), dur = 1800;
         (function step(t){
           var p = Math.min(1, (t - t0) / dur);
           el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
