@@ -1269,3 +1269,9 @@ html.js .wcard.in{opacity:1;transform:translateY(0) scale(1)}
   filter:drop-shadow(0 5px 8px rgba(11,74,133,.28))}
 .world-map--phone.live .mflag{opacity:1;transform:scale(1)}
 @media (prefers-reduced-motion:reduce){.world-map--phone .mflag{opacity:1!important;transform:none!important}}
+
+/* 21. stats: 40-48px of air between rows and above the first row */
+.scale-block{padding:24px 0!important}
+.scale-block:first-child{padding-top:0!important}
+.scale-block:last-child{padding-bottom:0!important}
+.hero-rest .scale,.hero-grid .scale{margin-top:44px!important}
