@@ -65,17 +65,19 @@
   },{threshold:.4});
   document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
 
-  /* bars: width to data-bar % (observe the row, not the zero-width bar itself) */
-  var bio=new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      if(!e.isIntersecting) return;
-      e.target.querySelectorAll('[data-bar]').forEach(function(el,i){
-        setTimeout(function(){ el.style.width=el.dataset.bar+'%'; }, reduce?0:i*90);
-      });
-      bio.unobserve(e.target);
+  /* bars: width comes straight from data-bar, no observer in the path */
+  function fillBars(){
+    document.querySelectorAll('[data-bar]').forEach(function(el){
+      el.style.width = el.dataset.bar + '%';
+      var row = el.closest('.pbar, .pair, .bar, .fstep');
+      if(row) row.classList.add('bars-on');
     });
-  },{threshold:.2});
-  document.querySelectorAll('.pair, .bar').forEach(function(p){ bio.observe(p); });
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', fillBars);
+  } else {
+    fillBars();
+  }
 
   /* funnel steps fill in sequence */
   var fio=new IntersectionObserver(function(es){
