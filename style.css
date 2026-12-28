@@ -1111,3 +1111,51 @@ html,body{overflow-x:hidden;max-width:100%}
 .nav.scrolled{background:transparent!important;box-shadow:none!important}
 .nav.scrolled::before{background:linear-gradient(to bottom,rgba(238,246,254,.94) 0%,rgba(238,246,254,.72) 58%,rgba(238,246,254,.28) 82%,rgba(238,246,254,0) 100%);
   -webkit-backdrop-filter:blur(22px) saturate(1.08);backdrop-filter:blur(22px) saturate(1.08)}
+
+/* ============================================================
+   v63 — one field, quiet stats, clean map, static results
+   ============================================================ */
+/* 1. no section colour bands anywhere: one continuous field */
+.sec,.sec--panel,.hero{background:transparent!important}
+
+/* 2. header: nothing reads through it, fade kept at the bottom edge */
+.nav.scrolled::before{
+  background:linear-gradient(to bottom,rgba(244,248,253,.985) 0%,rgba(244,248,253,.97) 60%,rgba(244,248,253,.72) 85%,rgba(244,248,253,0) 100%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.04)!important;backdrop-filter:blur(26px) saturate(1.04)!important}
+
+/* 3. stats: one strip, not three boxes */
+.scale-row{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important}
+.sc{border:0!important;border-top:0!important;border-left:0!important}
+@media(max-width:760px){
+  .sc{padding:8px 8px 8px 0!important}
+  .sc+.sc{padding-left:12px!important}
+}
+
+/* 4. hero: close the gap between the lines and the buttons, keep air */
+@media(max-width:900px){
+  .hero-type{min-height:0!important;justify-content:flex-start!important;padding-bottom:0!important}
+  .hero-type .hero-cta{margin-top:clamp(20px,5vw,30px)!important;padding-top:0!important}
+  .hero-lines{margin-top:clamp(16px,4.5vw,24px)!important}
+}
+
+/* 5. intro: black mark only, no badge ring behind it */
+.intro-logo{border-radius:0!important;box-shadow:none!important;background:none!important}
+.intro-mark::before,.intro-mark::after{display:none!important}
+
+/* 6. map: clean outline, no stretched flags, no dots; country list below carries the flags */
+.world-map--phone .pcty,.world-map--phone .pcty--ca,.world-map--phone .pcty--us,.world-map--phone .pcty--gb,
+.world-map--phone .pcty--de,.world-map--phone .pcty--es,.world-map--phone .pcty--ng,
+.world .dotfield,.world .dots,.world .pin{display:none!important}
+.world-flags{display:none!important}
+@media(max-width:759px){
+  .ctyline{display:flex!important;flex-wrap:wrap;gap:9px 16px;margin-top:18px;justify-content:flex-start}
+  .cyl{font-size:11.5px;gap:6px}
+  .cyl-f{width:16px;height:11px}
+  #world{padding-bottom:clamp(40px,9vw,60px)!important}
+}
+
+/* 7. results images: plain and static */
+.wcard .shot,.wcard .shot img{transform:none!important;transition:none!important;clip-path:none!important;opacity:1!important}
+.wcard:hover .shot img{transform:none!important}
+html.js .wcard,html.js .wcard.rv,html.js .wcard .rv,html.js .rv:has(.shot){clip-path:none!important;transform:none!important;opacity:1!important;transition:none!important}
