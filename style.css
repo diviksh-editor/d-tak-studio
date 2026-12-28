@@ -1176,3 +1176,12 @@ html.js .wcard{clip-path:none!important;transform:none!important;animation:none!
   transition:opacity 620ms ease-out!important;will-change:auto!important}
 html.js .wcard:not(.in){opacity:0}
 html.js .wcard.in{opacity:1}
+
+/* 10. stats: one strip, not three floating cards */
+.scale{display:flex!important;flex-direction:column;gap:0!important}
+.scale-block{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:clamp(12px,3vw,16px) 0!important;border-top:1px solid rgba(11,74,133,.12)!important}
+.scale-block:first-child{border-top:0!important;padding-top:0!important}
+.scale-block .sc-flags .fl{transition:none!important;opacity:1!important;transform:none!important}
+html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!important}
