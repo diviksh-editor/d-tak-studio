@@ -531,21 +531,44 @@
   });
 })();
 
-  /* the whole world on a phone: fit the map instead of cropping it to a strip */
+  /* the whole world on a phone and on a desktop: frame the six countries with margin */
   (function(){
-    var svg = document.querySelector('.world-map');
-    if(!svg) return;
+    var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
+    if(!maps.length) return;
+    var keys = ['ca','us','gb','de','es','ng'];
+    function unionOf(svg){
+      var u = null;
+      keys.forEach(function(k){
+        var p = svg.querySelector('.pcty--' + k);
+        if(!p) return;
+        var b;
+        try { b = p.getBBox(); } catch(e){ return; }
+        if(!b || !b.width) return;
+        u = u ? { x1:Math.min(u.x1,b.x), y1:Math.min(u.y1,b.y),
+                  x2:Math.max(u.x2,b.x+b.width), y2:Math.max(u.y2,b.y+b.height) }
+              : { x1:b.x, y1:b.y, x2:b.x+b.width, y2:b.y+b.height };
+      });
+      return u;
+    }
     function fit(){
-      if(window.innerWidth < 760){
-        svg.setAttribute('viewBox','0 0 720 296');
+      var u = null, i;
+      for(i=0;i<maps.length && !u;i++) u = unionOf(maps[i]);
+      if(!u) return;
+      var w = u.x2-u.x1, h = u.y2-u.y1;
+      if(!(w>0 && h>0)) return;
+      // 8% margin on the phone so nothing touches the 390px edges, 3% on desktop
+      var phone = window.innerWidth < 760;
+      var m = phone ? 0.08 : 0.03;
+      var vw = w*(1+m*2), vh = h*(1+m*2);
+      var vx = u.x1 - w*m, vy = u.y1 - h*m;
+      maps.forEach(function(svg){
+        svg.setAttribute('viewBox', [vx.toFixed(1), vy.toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' '));
         svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-      } else {
-        svg.setAttribute('viewBox','60 20 350 170');
-        svg.setAttribute('preserveAspectRatio','xMidYMid slice');
-      }
+      });
     }
     fit();
     window.addEventListener('resize', fit);
+    setTimeout(fit, 400);
   })();
 
 
@@ -592,85 +615,112 @@
 })();
 
 /* --- map: flag map. Each of the six countries is filled with its own flag --- */
-/* --- at true proportions, cut to the country's own shape by the fill itself. --- */
+/* --- at true proportions. The flag is drawn inside a rect that is clipped by --- */
+/* --- a clipPath holding that country's own outline, so no pixel of any flag --- */
+/* --- can ever land on a neighbouring country or on the sea. --- */
 (function(){
-  var svg = document.querySelector('.world-map--phone');
-  if(!svg) return;
   var NS = 'http://www.w3.org/2000/svg';
   var names = { ca:'Canada', us:'United States', gb:'United Kingdom', de:'Germany', es:'Spain', ng:'Nigeria' };
   var order = ['ca','us','gb','de','es','ng'];
-  var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
-  var n = 0;
-  order.forEach(function(k){
-    var p = svg.querySelector('.pcty--' + k);
-    var src = document.querySelector('svg.fl[aria-label="' + names[k] + ' flag"]');
-    if(!p || !src) return;
-    p.style.setProperty('display','inline','important');
-    var b = p.getBBox();
-    var full = { x:b.x, y:b.y, width:b.width, height:b.height };
-    // the flag is sized to the country's main landmass, not to outlying islands,
-    // so the flag reads at phone size instead of showing one corner of it
-    var d = p.getAttribute('d') || '';
-    var subs = d.split(/(?=[Mm])/).filter(function(t){ return t.trim().length > 8; });
-    if(subs.length > 1){
-      var best = null, bestArea = 0, probe = document.createElementNS(NS,'path');
-      probe.setAttribute('visibility','hidden');
-      p.parentNode.appendChild(probe);
-      subs.forEach(function(sub){
-        probe.setAttribute('d', sub);
-        var bb = probe.getBBox();
-        var ar = bb.width * bb.height;
-        if(ar > bestArea){ bestArea = ar; best = bb; }
+  var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
+  var total = 0;
+  maps.forEach(function(svg, mi){
+    var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
+    order.forEach(function(k){
+      var p = svg.querySelector('.pcty--' + k);
+      var src = document.querySelector('svg.fl[aria-label="' + names[k] + ' flag"]');
+      if(!p || !src) return;
+      p.style.setProperty('display','inline','important');
+      var b = p.getBBox();
+      if(!b || !b.width) return;
+      // size the flag to the country's main landmass, not to outlying islands
+      var d = p.getAttribute('d') || '';
+      var subs = d.split(/(?=[Mm])/).filter(function(t){ return t.trim().length > 8; });
+      if(subs.length > 1){
+        var best = null, bestArea = 0, probe = document.createElementNS(NS,'path');
+        probe.setAttribute('visibility','hidden');
+        p.parentNode.appendChild(probe);
+        subs.forEach(function(sub){
+          probe.setAttribute('d', sub);
+          var bb = probe.getBBox();
+          var ar = bb.width * bb.height;
+          if(ar > bestArea){ bestArea = ar; best = bb; }
+        });
+        probe.parentNode.removeChild(probe);
+        if(best && best.width > 0) b = best;
+      }
+      var vb = (src.getAttribute('viewBox') || '0 0 3 2').split(/[ ,]+/).map(Number);
+      var vx = vb[0]||0, vy = vb[1]||0, vw = vb[2]||3, vh = vb[3]||2;
+      // the WHOLE flag, at its own proportions, inside the country: no crop, so the
+      // maple leaf and the US canton stay at real flag scale instead of zooming up
+      var sc = Math.min(b.width/vw, b.height/vh);
+      var fw = vw*sc, fh = vh*sc;
+      var fx = b.x + (b.width - fw)/2;
+      var fy = b.y + (b.height - fh)/2;
+      var uid = k + '-' + mi;
+      // the flag, drawn once from the tile's own origin
+      var pat = document.createElementNS(NS,'pattern');
+      pat.setAttribute('id','fm-' + uid);
+      pat.setAttribute('patternUnits','userSpaceOnUse');
+      pat.setAttribute('patternContentUnits','userSpaceOnUse');
+      // the tile IS the flag box, so the flag repeats edge to edge with no gaps
+      // and nothing of it can land outside the country's own clipped outline
+      pat.setAttribute('x', fx.toFixed(2));
+      pat.setAttribute('y', fy.toFixed(2));
+      pat.setAttribute('width', Math.max(fw,1).toFixed(2));
+      pat.setAttribute('height', Math.max(fh,1).toFixed(2));
+      // a nested <svg> paints the flag inside the tile and clips it to the tile, so the
+      // flag keeps its own proportions and cannot spill past the country's outline
+      var inner = document.createElementNS(NS,'svg');
+      inner.setAttribute('x', fx.toFixed(2));
+      inner.setAttribute('y', fy.toFixed(2));
+      inner.setAttribute('width', Math.max(fw,1).toFixed(2));
+      inner.setAttribute('height', Math.max(fh,1).toFixed(2));
+      inner.setAttribute('viewBox', [vx, vy, vw, vh].join(' '));
+      inner.setAttribute('preserveAspectRatio','xMidYMid meet');
+      inner.setAttribute('overflow','hidden');
+      [].slice.call(src.childNodes).forEach(function(ch){
+        if(ch.nodeType === 1) inner.appendChild(ch.cloneNode(true));
       });
-      probe.parentNode.removeChild(probe);
-      if(best && best.width > 0) b = best;
-    }
-    var vb = (src.getAttribute('viewBox') || '0 0 3 2').split(/[ ,]+/).map(Number);
-    var vx = vb[0]||0, vy = vb[1]||0, vw = vb[2]||3, vh = vb[3]||2;
-    // cover-fit: one uniform scale, so the flag keeps its own proportions
-    // cover-fit on the country's main landmass: the tile is exactly the flag box,
-    // so the flag can never repeat, and its proportions are never distorted
-    var sc = Math.max(b.width/vw, b.height/vh);
-    var fw = vw*sc, fh = vh*sc;
-    var fx = b.x + (b.width - fw)/2;
-    var fy = b.y + (b.height - fh)/2;
-    // the tile spans the whole country (islands included) so nothing repeats;
-    // outside the flag box the land stays plain
-    var tx = fx, ty = fy, tw = fw, th = fh;
-    // the tile is exactly the flag box, and the flag is drawn from the tile's
-    // own origin, so it can never magnify or drift with the country's bbox
-    var pat = document.createElementNS(NS,'pattern');
-    pat.setAttribute('id','fm-' + k);
-    pat.setAttribute('patternUnits','userSpaceOnUse');
-    pat.setAttribute('patternContentUnits','userSpaceOnUse');
-    pat.setAttribute('x', tx.toFixed(2));
-    pat.setAttribute('y', ty.toFixed(2));
-    pat.setAttribute('width', tw.toFixed(2));
-    pat.setAttribute('height', th.toFixed(2));
-    var g = document.createElementNS(NS,'g');
-    g.setAttribute('transform','translate(' + (fx - tx - vx*sc).toFixed(3) + ',' + (fy - ty - vy*sc).toFixed(3) + ') scale(' + sc.toFixed(5) + ')');
-    [].slice.call(src.childNodes).forEach(function(ch){
-      if(ch.nodeType === 1) g.appendChild(ch.cloneNode(true));
+      pat.appendChild(inner);
+      defs.appendChild(pat);
+      // the country's own outline, as a clip
+      var clip = document.createElementNS(NS,'clipPath');
+      clip.setAttribute('id','cf-' + uid);
+      clip.setAttribute('clipPathUnits','userSpaceOnUse');
+      var cp = p.cloneNode(false);
+      cp.removeAttribute('style');
+      cp.removeAttribute('class');
+      cp.removeAttribute('fill');
+      clip.appendChild(cp);
+      defs.appendChild(clip);
+      // solid brand fill on the country itself: the outline is the fill's only edge
+      p.style.setProperty('fill','#2E7CD6','important');
+      p.style.setProperty('stroke','none','important');
+      // clean border over the flag
+      var o = p.cloneNode(false);
+      o.removeAttribute('class');
+      o.removeAttribute('style');
+      o.setAttribute('fill','none');
+      o.setAttribute('stroke','#0B4A85');
+      o.setAttribute('stroke-width','2.6');
+      o.setAttribute('stroke-opacity','.7');
+      o.setAttribute('stroke-linejoin','round');
+      o.setAttribute('pointer-events','none');
+      p.parentNode.insertBefore(o, p.nextSibling);
+      total++;
     });
-    pat.appendChild(g);
-    defs.appendChild(pat);
-    p.style.setProperty('fill','url(#fm-' + k + ')','important');
-    p.style.setProperty('fill-opacity','1','important');
-    p.style.setProperty('stroke','#0B4A85','important');
-    p.style.setProperty('stroke-width','2.6','important');
-    p.style.setProperty('stroke-opacity','.7','important');
-    p.style.setProperty('stroke-linejoin','round','important');
-    p.style.setProperty('paint-order','stroke','important');
-    n++;
   });
-  if(!n) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce || !('IntersectionObserver' in window)){ svg.classList.add('live'); return; }
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.disconnect(); } });
-  }, {threshold:.2});
-  io.observe(svg);
-  setTimeout(function(){ svg.classList.add('live'); }, 2600);
+  if(!total) return;
+  maps.forEach(function(svg){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce || !('IntersectionObserver' in window)){ svg.classList.add('live'); return; }
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.disconnect(); } });
+    }, {threshold:.2});
+    io.observe(svg);
+    setTimeout(function(){ svg.classList.add('live'); }, 2600);
+  });
 })();
 
 /* --- fail-safe: the case-study cards are revealed by their own observer, and --- */
