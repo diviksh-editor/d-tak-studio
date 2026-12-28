@@ -22,18 +22,25 @@
       });
     })(el);
     var ws=el.querySelectorAll('.w > i');
-    ws.forEach(function(i,n){ i.style.transitionDelay=(n*40)+'ms'; });
+    var inHero = !!el.closest('.hero');
+    ws.forEach(function(i,n){ if(!inHero) i.style.transitionDelay=(n*40)+'ms'; });
   }
   if(!reduce){ document.querySelectorAll('.h1, .h2').forEach(split); }
   document.querySelectorAll('.h1, .h2').forEach(function(h){ io.observe(h); });
 
   /* block reveals */
-  var blocks = document.querySelectorAll('.card, .stat, .flag, .res, .panel, .wcard, .rev, .audit, .about-stats div, .values span, .q, .kpi, .head, .lede, .report');
+  var blocks = document.querySelectorAll('.card, .stat, .flag, .res, .panel, .wcard, .rev, .audit, .about-stats div, .values span, .q, .kpi, .head, .report');
   blocks.forEach(function(b,n){ b.classList.add('rv'); b.style.transitionDelay = (n%4)*60 + 'ms'; io.observe(b); });
 
-  /* intro: one deliberate sequence, then float settles in */
+  /* intro: one deliberate sequence, then the float settles in.
+     Two frames plus a forced reflow before the class lands, so the start state is painted
+     first and the transitions have something to run from. Without this the browser applies
+     the end state in the same frame and the whole sequence is a jump. */
   requestAnimationFrame(function(){
-    document.documentElement.classList.add('ready');
+    requestAnimationFrame(function(){
+      void document.body.offsetHeight;
+      document.documentElement.classList.add('ready');
+    });
   });
 
   /* safety: never leave content hidden, even if the observer never fires */
@@ -45,7 +52,7 @@
   function count(el){
     var target=parseFloat(el.dataset.count), dec=parseInt(el.dataset.dec||'0',10);
     var pre=el.dataset.pre||'', suf=el.dataset.suf||'';
-    var start=performance.now(), dur=900;
+    var start=performance.now(), dur=620;
     function step(t){
       var p=Math.min((t-start)/dur,1), e=1-Math.pow(1-p,3);
       var v=target*e;
@@ -54,16 +61,25 @@
     }
     requestAnimationFrame(step);
   }
+  var counters=[].slice.call(document.querySelectorAll('[data-count]'));
+  var introStart=performance.now();
   var cio=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
-      var el=e.target;
-      if(reduce){ el.textContent=(el.dataset.pre||'')+(el.dataset.count)+(el.dataset.suf||''); }
-      else count(el);
+      var el=e.target, n=counters.indexOf(el);
+      if(reduce){
+        el.textContent=(el.dataset.pre||'')+(el.dataset.count)+(el.dataset.suf||'');
+        cio.unobserve(el);
+        return;
+      }
+      /* first paint: let the headline and the panel land before the numbers sweep */
+      var since=performance.now()-introStart;
+      var wait=Math.max(0, 1160-since) + (n%4)*80;
+      setTimeout(function(){ count(el); }, wait);
       cio.unobserve(el);
     });
   },{threshold:.4});
-  document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
+  counters.forEach(function(el){ cio.observe(el); });
 
   /* bars: width to data-bar %, written synchronously.
      No observer: a bar at width 0 has no box, so an observer watching the bar
@@ -105,12 +121,35 @@
     });
   });
 
+  /* menu */
+  var burger=document.querySelector('.burger'), menu=document.getElementById('navmenu');
+  if(burger&&menu){
+    var setMenu=function(open){
+      menu.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open?'true':'false');
+      burger.setAttribute('aria-label', open?'Close menu':'Open menu');
+    };
+    burger.addEventListener('click', function(e){
+      e.stopPropagation();
+      setMenu(!menu.classList.contains('open'));
+    });
+    menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') setMenu(false); });
+    document.addEventListener('click', function(e){
+      if(menu.classList.contains('open') && !menu.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+    });
+  }
+
+  /* header tint once the page moves */
+  var navEl=document.querySelector('.nav');
+
   /* scroll progress */
   var bar=document.querySelector('.progress');
   if(bar){
     var upd=function(){
       var h=document.documentElement.scrollHeight-window.innerHeight;
       bar.style.width=(h>0?Math.min(window.scrollY/h,1):0)*100+'%';
+      if(navEl) navEl.classList.toggle('scrolled', window.scrollY>10);
     };
     window.addEventListener('scroll',upd,{passive:true});
     window.addEventListener('resize',upd); upd();
