@@ -74,7 +74,7 @@
     var finished = false;
     var timers = [];
     function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
-    var hard = setTimeout(function(){ done(); }, 7000);
+    var hard = setTimeout(function(){ done(); }, 3600);
     function done(){
       if(finished) return;
       finished = true;
@@ -86,62 +86,79 @@
     }
     if(!overlay || !root.classList.contains('introing') || reduce || !(window.Element && Element.prototype.animate)){ done(); return; }
     try{
-      var cv = overlay.querySelector('.intro-cv'), logo = overlay.querySelector('.intro-logo'),
-          word = overlay.querySelector('.intro-word'), inner = overlay.querySelector('.intro-inner'),
-          stage = overlay.querySelector('.intro-stage'), mark = overlay.querySelector('.intro-mark');
-      if(!cv || !inner || !mark || !stage){ done(); return; }
+      var logo = overlay.querySelector('.intro-logo'),
+          word = overlay.querySelector('.intro-word'),
+          inner = overlay.querySelector('.intro-inner'),
+          mark = overlay.querySelector('.intro-mark'),
+          stage = overlay.querySelector('.intro-stage');
+      if(!logo || !inner || !stage || !mark){ done(); return; }
+
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var mw = mark.clientWidth || 80, mh = mark.clientHeight || 80;
-      cv.width = Math.round(mw*dpr); cv.height = Math.round(mh*dpr);
+      var BOX = 210;
+      var mr = mark.getBoundingClientRect();
+      var MW = Math.round(mr.width) || 72, MH = Math.round(mr.height) || 72;
+
+      /* black dots, in one box centred on the mark, assembling into the logo itself */
+      var cv = document.createElement('canvas');
+      cv.style.cssText = 'position:absolute;left:50%;top:50%;width:' + BOX + 'px;height:' + BOX + 'px;margin:-' + (BOX/2) + 'px 0 0 -' + (BOX/2) + 'px;pointer-events:none;z-index:2';
+      cv.width = Math.round(BOX*dpr); cv.height = Math.round(BOX*dpr);
+      mark.appendChild(cv);
       var ctx = cv.getContext('2d');
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+
       var raw = (window.__PTS || '').split(';');
-      var pts = [], seeds = [], vw = window.innerWidth, vh = window.innerHeight;
+      var pts = [], seeds = [], c0 = BOX/2;
+      var ox = c0 - MW/2, oy = c0 - MH/2;
       for(var i=0;i<raw.length;i++){
         var a2 = raw[i].split(',');
         if(a2.length < 2) continue;
-        pts.push([+a2[0]*mw, +a2[1]*mh]);
-        var ang = (i/pts.length)*6.2832 + (i%9)*0.37;
-        var rr = Math.max(vw,vh)*(0.5 + ((i*37)%100)/140);
-        seeds.push({dx:Math.cos(ang)*rr, dy:Math.sin(ang)*rr, d:(((i*17)%100)/100)*0.34});
+        pts.push([ox + (+a2[0])*MW, oy + (+a2[1])*MH]);
+        var ang = (i*2.39996) % 6.2832;
+        var rr = 96 * (0.55 + ((i*29)%100)/220);
+        seeds.push({dx: c0 + Math.cos(ang)*rr, dy: c0 + Math.sin(ang)*rr, d: (((i*13)%100)/100)*0.3});
       }
-      var half = ((word.offsetWidth || 150) + 16) / 2;
-
-      /* 1. the mark alone, centred */
-      logo.animate([{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'none'}],
-        {duration:620, easing:'cubic-bezier(.2,1.14,.3,1)', fill:'both'});
-
-      /* 2. the dots stream in and lock onto the mark */
-      later(function(){
-        var DUR = 1250, t0 = performance.now();
-        function frame(now){
-          var t = Math.min((now-t0)/DUR, 1);
-          ctx.clearRect(0,0,cv.width,cv.height);
-          ctx.fillStyle = '#0B4A85';
-          for(var i=0;i<pts.length;i++){
-            var s2 = seeds[i];
-            var p = Math.min(Math.max((t - s2.d)/(1 - s2.d), 0), 1);
-            var e = 1 - Math.pow(1-p,3);
-            ctx.globalAlpha = Math.min(1, p*1.8);
-            ctx.fillRect((pts[i][0] + s2.dx*(1-e))*dpr, (pts[i][1] + s2.dy*(1-e))*dpr, 1.9*dpr, 1.9*dpr);
-          }
-          if(t < 1){ requestAnimationFrame(frame); }
-          else { ctx.clearRect(0,0,cv.width,cv.height); later(slide, 520); }
+      var DUR = 780, t0 = performance.now();
+      function frame(now){
+        var t = Math.min((now-t0)/DUR, 1);
+        ctx.clearRect(0,0,BOX,BOX);
+        ctx.fillStyle = '#111827';
+        for(var k=0;k<pts.length;k++){
+          var s = seeds[k];
+          var p = Math.min(Math.max((t - s.d)/(1 - s.d), 0), 1);
+          var e = 1 - Math.pow(1-p, 3);
+          ctx.globalAlpha = Math.min(1, p*2.2);
+          var x = s.dx + (pts[k][0]-s.dx)*e, y = s.dy + (pts[k][1]-s.dy)*e;
+          ctx.fillRect(x-1.1, y-1.1, 2.2, 2.2);
         }
-        requestAnimationFrame(frame);
-      }, 640);
+        if(t < 1){ requestAnimationFrame(frame); }
+        else {
+          ctx.clearRect(0,0,BOX,BOX);
+          setTimeout(function(){ if(cv.parentNode) cv.parentNode.removeChild(cv); }, 60);
+          form();
+        }
+      }
+      requestAnimationFrame(frame);
 
-      /* 3. the mark slides aside, 4. the name arrives */
-      function slide(){
-        inner.animate([{transform:'none'},{transform:'translateX('+(-half).toFixed(1)+'px)'}],
-          {duration:620, easing:'cubic-bezier(.22,.68,.16,1)', fill:'both'});
-        later(function(){
-          word.animate([{opacity:0,transform:'translateY(-50%) translateX(-16px)'},{opacity:1,transform:'translateY(-50%)'}],
-            {duration:700, easing:'cubic-bezier(.22,.68,.16,1)', fill:'both'});
-          later(fly, 900);
-        }, 380);
+      /* the dots resolve into the mark */
+      function form(){
+        logo.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],
+          {duration:260, easing:'cubic-bezier(.2,1.14,.3,1)', fill:'both'});
+        later(slide, 300);
       }
 
-      /* 5. both fly up and land exactly on the header logo */
+      /* the mark slides aside, the name arrives beside it */
+      function slide(){
+        var half = ((word.offsetWidth || 150) + 16) / 2;
+        inner.animate([{transform:'none'},{transform:'translateX(' + (-half).toFixed(1) + 'px)'}],
+          {duration:420, easing:'cubic-bezier(.22,.68,.16,1)', fill:'both'});
+        later(function(){
+          word.animate([{opacity:0,transform:'translateY(-50%) translateX(-12px)'},{opacity:1,transform:'translateY(-50%)'}],
+            {duration:420, easing:'cubic-bezier(.22,.68,.16,1)', fill:'both'});
+          later(fly, 460);
+        }, 260);
+      }
+
+      /* both fly up and land exactly on the header logo */
       function fly(){
         var brand = document.querySelector('.brand');
         if(!brand){ done(); return; }
@@ -152,9 +169,9 @@
         var dx = (b.left + b.width/2) - (r.left + r.width/2);
         var dy = (b.top + b.height/2) - (r.top + r.height/2);
         stage.style.transformOrigin = ((r.left + r.width/2 - st.left).toFixed(1))+'px ' + ((r.top + r.height/2 - st.top).toFixed(1))+'px';
-        word.animate([{opacity:1},{opacity:0}], {duration:320, delay:520, fill:'both'});
+        word.animate([{opacity:1},{opacity:0}], {duration:240, delay:360, fill:'both'});
         var a3 = stage.animate([{transform:'none'},{transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+sc.toFixed(3)+')'}],
-          {duration:900, easing:'cubic-bezier(.5,0,.2,1)', fill:'both'});
+          {duration:640, easing:'cubic-bezier(.5,0,.2,1)', fill:'both'});
         a3.onfinish = done;
       }
     }catch(e){ done(); }
