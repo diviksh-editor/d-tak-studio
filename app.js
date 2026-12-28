@@ -592,7 +592,9 @@
   order.forEach(function(k){
     var p = svg.querySelector('.pcty--'+k);
     if(!p) return;
+    p.style.setProperty('display','inline','important');
     var b = p.getBBox();
+    p.style.removeProperty('display');
     if(!b || !b.width) return;
     var f = pos[k] || [0.5,0.5];
     var w = 68, h = 45;
