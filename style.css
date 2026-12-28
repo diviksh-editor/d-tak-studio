@@ -327,3 +327,11 @@ html.js.ready .hero .ln:nth-child(3)>span{transition-delay:320ms}
 .hero-visual{width:calc(100% + clamp(20px,4vw,64px))}
 .hero-visual img{width:100%}
 @media (max-width:900px){.hero-visual{width:100%}}
+
+/* hero bleed: the visual runs to the page edge on desktop */
+@media (min-width:901px){
+  .hero .wrap{max-width:none;padding-right:0}
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(340px,42%)}
+  .hero-copy{max-width:660px}
+  .hero-visual{width:100%;margin-right:0;border-radius:24px 0 0 24px}
+}
