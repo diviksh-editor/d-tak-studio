@@ -961,3 +961,22 @@ html.js .mv.in{opacity:1;transform:none;
 html,body{overflow-x:hidden;max-width:100%}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 .world .pin{display:none!important}
+
+/* --- phone world map: plain silhouette, six glowing dots, no flags inside --- */
+.world-map--phone{display:none}
+.landmass{fill:#0B4A85;fill-opacity:.09;stroke:#0B4A85;stroke-opacity:.18;stroke-width:1.3;stroke-linejoin:round}
+.wdots .wdot{fill:#0B4A85;fill-opacity:.92;transform-box:fill-box;transform-origin:center;
+  filter:drop-shadow(0 0 5px rgba(11,74,133,.55));animation:wdotpulse 2.8s ease-in-out infinite}
+.wdots .wdot:nth-child(2){animation-delay:-.4s}
+.wdots .wdot:nth-child(3){animation-delay:-.8s}
+.wdots .wdot:nth-child(4){animation-delay:-1.2s}
+.wdots .wdot:nth-child(5){animation-delay:-1.6s}
+.wdots .wdot:nth-child(6){animation-delay:-2s}
+@keyframes wdotpulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.55);opacity:1}}
+@media (max-width:759px){
+  .world-map:not(.world-map--phone){display:none!important}
+  .world-map--phone{display:block!important;width:100%;height:auto;margin:0 auto}
+  .world .dotfield{display:none!important}
+  .world{max-width:none!important}
+}
+@media (prefers-reduced-motion:reduce){.wdots .wdot{animation:none}}
