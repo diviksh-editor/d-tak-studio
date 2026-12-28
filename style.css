@@ -1251,3 +1251,8 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 /* 17. stats rows stretch the full content width */
 .scale{align-items:stretch!important}
 .scale-block{width:100%!important}
+
+/* 18. stats: more air between the three rows */
+.scale-block{padding:clamp(22px,6vw,28px) 0!important}
+.scale-block:first-child{padding-top:4px!important}
+.scale-block:last-child{padding-bottom:4px!important}
