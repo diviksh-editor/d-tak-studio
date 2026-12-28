@@ -1256,3 +1256,16 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 .scale-block{padding:clamp(22px,6vw,28px) 0!important}
 .scale-block:first-child{padding-top:4px!important}
 .scale-block:last-child{padding-bottom:4px!important}
+
+/* 19. results images: a fresh, visible entrance — lift + 96% to 100% + fade, staggered */
+html.js .wcard{opacity:0;transform:translateY(28px) scale(.96);transform-origin:50% 60%;clip-path:none!important;
+  transition:opacity 620ms ease-out,transform 680ms cubic-bezier(.22,.68,.16,1)!important}
+html.js .wcard.in{opacity:1;transform:translateY(0) scale(1)}
+.wcard .shot,.wcard .shot img{transform:none!important;clip-path:none!important;transition:none!important}
+
+/* 20. map: small rounded flag chips inside each country, streaming in */
+.world-map--phone .mflag{opacity:0;transform:scale(.35);transform-box:fill-box;transform-origin:center;
+  transition:opacity .45s ease-out,transform .55s cubic-bezier(.2,.9,.3,1);
+  filter:drop-shadow(0 5px 8px rgba(11,74,133,.28))}
+.world-map--phone.live .mflag{opacity:1;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.world-map--phone .mflag{opacity:1!important;transform:none!important}}
