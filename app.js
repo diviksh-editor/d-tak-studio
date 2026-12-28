@@ -210,6 +210,7 @@
   var cio=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
+      if(e.target.closest && e.target.closest('.scale')){ cio.unobserve(e.target); return; }
       var el=e.target, n=counters.indexOf(el);
       if(reduce){
         el.textContent=(el.dataset.pre||'')+(el.dataset.count)+(el.dataset.suf||'');
@@ -547,3 +548,33 @@
     window.addEventListener('resize', fit);
   })();
 
+
+/* --- stats numbers count up in sequence: 7+, then 120+, then 18+ --- */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var scale = document.querySelector('.scale');
+  if(!scale) return;
+  var nums = [].slice.call(scale.querySelectorAll('.sc-n'));
+  if(!nums.length) return;
+  function count(el, dur){
+    var target = parseFloat(el.dataset.count || '0') || 0;
+    var suf = el.dataset.suf || '', pre = el.dataset.pre || '';
+    var t0 = performance.now();
+    (function step(t){
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + Math.round(target * e) + suf;
+      if(p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function run(){
+    nums.forEach(function(el, i){
+      if(reduce){ el.textContent = (el.dataset.pre || '') + el.dataset.count + (el.dataset.suf || ''); return; }
+      setTimeout(function(){ count(el, 950); }, i * 450);
+    });
+  }
+  if(reduce || !('IntersectionObserver' in window)){ run(); return; }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); run(); } });
+  }, {threshold:.25});
+  io.observe(scale);
+})();
