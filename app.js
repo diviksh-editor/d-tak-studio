@@ -573,10 +573,22 @@
     });
   }
   if(reduce || !('IntersectionObserver' in window)){ run(); return; }
+  var started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    // let the logo intro finish first, so the count is actually seen
+    var wait = Math.max(0, 1900 - (performance.now() - t0));
+    setTimeout(run, wait);
+  }
+  var t0 = performance.now();
   var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); run(); } });
-  }, {threshold:.25});
+    es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); start(); } });
+  }, {threshold:.25, rootMargin:'0px 0px -10% 0px'});
   io.observe(scale);
+  // if the strip is already on screen when the page settles, count then
+  window.addEventListener('load', function(){ setTimeout(start, 700); });
+  setTimeout(start, 3200);
 })();
 
 /* --- map: flag map. Each of the six countries is filled with its own flag --- */
@@ -659,4 +671,31 @@
   }, {threshold:.2});
   io.observe(svg);
   setTimeout(function(){ svg.classList.add('live'); }, 2600);
+})();
+
+/* --- fail-safe: the case-study cards are revealed by their own observer, and --- */
+/* --- also by a plain scroll check and a timer, so a missed trigger can never --- */
+/* --- leave the Portfolio section blank on a phone. --- */
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.wcard'));
+  if(!cards.length) return;
+  function showAll(){ cards.forEach(function(c){ c.classList.add('in'); }); }
+  function check(){
+    var vh = window.innerHeight || 800;
+    cards.forEach(function(c){
+      var r = c.getBoundingClientRect();
+      if(r.top < vh * 1.25 && r.bottom > -vh * 0.25) c.classList.add('in');
+    });
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:0, rootMargin:'400px 0px 400px 0px'});
+    cards.forEach(function(c){ io.observe(c); });
+  }
+  window.addEventListener('scroll', check, {passive:true});
+  window.addEventListener('resize', check);
+  check();
+  setTimeout(showAll, 1200);
+  window.addEventListener('load', function(){ check(); setTimeout(showAll, 600); });
 })();
