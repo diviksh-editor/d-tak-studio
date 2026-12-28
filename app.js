@@ -29,18 +29,66 @@
   document.querySelectorAll('.h1, .h2').forEach(function(h){ io.observe(h); });
 
   /* block reveals */
-  var blocks = document.querySelectorAll('.card, .stat, .flag, .res, .panel, .wcard, .rev, .audit, .about-stats div, .values span, .q, .kpi, .head, .report');
+  var blocks = document.querySelectorAll('.card, .stat, .res, .panel, .wcard .body, .rev, .audit, .values span, .q, .head, .report');
   blocks.forEach(function(b,n){ b.classList.add('rv'); b.style.transitionDelay = (n%4)*60 + 'ms'; io.observe(b); });
 
-  /* intro: one deliberate sequence, then the float settles in.
-     Two frames plus a forced reflow before the class lands, so the start state is painted
-     first and the transitions have something to run from. Without this the browser applies
-     the end state in the same frame and the whole sequence is a jump. */
-  requestAnimationFrame(function(){
-    requestAnimationFrame(function(){
-      void document.body.offsetHeight;
-      document.documentElement.classList.add('ready');
+  /* intro: one deliberate sequence, driven by the Web Animations API.
+     A CSS transition only runs if the browser painted the start state first; on a slow
+     phone the class that starts it can land in the same frame as the first paint, and the
+     whole sequence collapses into a jump. A WAAPI animation plays from its own start time
+     whatever the paint is doing, so the sequence looks the same on a throttled phone as on
+     a laptop. It also waits for the first paint and the hero image, so it runs while the
+     page is actually on screen instead of behind a blank load. */
+  var heroImg = document.querySelector('.hero-visual img');
+  var introT0 = performance.now();
+  var introDone = false;
+
+  function playIntro(){
+    if(introDone) return;
+    introDone = true;
+    var root = document.documentElement;
+    if(reduce || !(window.Element && Element.prototype.animate)){ root.classList.add('ready'); return; }
+    root.classList.add('wa');
+    var ease = 'cubic-bezier(.22,.68,.16,1)';
+    function anim(el, frames, opts){
+      if(!el) return;
+      el.animate(frames, Object.assign({fill:'both'}, opts));
+    }
+    var lines = [].slice.call(document.querySelectorAll('.hero .h1 .ln'));
+    anim(document.querySelector('.nav'), [{transform:'translateY(-18px)',opacity:0},{transform:'none',opacity:1}], {duration:600, easing:ease});
+    anim(document.querySelector('.brand img'), [{transform:'scale(.82)',opacity:0},{transform:'scale(1)',opacity:1}], {duration:520, delay:40, easing:'cubic-bezier(.2,1.14,.3,1)'});
+    anim(document.querySelector('.hero .kicker'), [{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}], {duration:620, delay:60, easing:ease});
+    [].slice.call(document.querySelectorAll('.hero .h1 .w > i')).forEach(function(i){
+      var idx = Math.max(0, lines.indexOf(i.closest('.ln')));
+      anim(i, [{transform:'translateY(112%)'},{transform:'translateY(0)'}], {duration:900, delay:120 + idx*150, easing:ease});
     });
+    anim(document.querySelector('.hero-visual'), [{transform:'translateX(72px) scale(1.015)',opacity:0},{transform:'none',opacity:1}], {duration:1400, delay:280, easing:ease});
+    anim(document.querySelector('.hero .hero-sub'), [{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}], {duration:620, delay:1020, easing:ease});
+    anim(document.querySelector('.hero .hero-cta'), [{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}], {duration:620, delay:1160, easing:ease});
+    anim(document.querySelector('.scale'), [{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}], {duration:560, delay:1300, easing:ease});
+    root.classList.add('ready');
+    introT0 = performance.now();
+  }
+
+  function startIntro(){
+    if(introDone) return;
+    var fire = function(){ playIntro(); };
+    if(heroImg && heroImg.decode){
+      heroImg.decode().then(fire, fire);
+      setTimeout(fire, 320);
+    } else { fire(); }
+  }
+  /* two frames: the first paint is on screen before the sequence begins */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(startIntro, 20); }); });
+
+  /* back/forward cache: replay instead of landing on a page that already finished */
+  window.addEventListener('pageshow', function(e){
+    if(!e.persisted || reduce) return;
+    document.querySelectorAll('.hero .h1 .w > i, .hero-visual, .hero .kicker, .hero .hero-sub, .hero-cta, .scale, .brand img, .nav').forEach(function(el){
+      el.getAnimations().forEach(function(a){ a.cancel(); });
+    });
+    introDone = false;
+    startIntro();
   });
 
   /* safety: never leave content hidden, even if the observer never fires */
@@ -62,7 +110,6 @@
     requestAnimationFrame(step);
   }
   var counters=[].slice.call(document.querySelectorAll('[data-count]'));
-  var introStart=performance.now();
   var cio=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
@@ -73,8 +120,8 @@
         return;
       }
       /* first paint: let the headline and the panel land before the numbers sweep */
-      var since=performance.now()-introStart;
-      var wait=Math.max(0, 1160-since) + (n%4)*80;
+      var since=performance.now()-introT0;
+      var wait=Math.max(0, 1400-since) + (n%4)*80;
       setTimeout(function(){ count(el); }, wait);
       cio.unobserve(el);
     });
@@ -118,6 +165,65 @@
         o.classList.remove('open'); o.querySelector('.a').style.maxHeight='0px';
       });
       if(!open){ q.classList.add('open'); a.style.maxHeight=a.scrollHeight+'px'; }
+    });
+  });
+
+  /* scroll motion: the page moves as it is read.
+     Everything here is additive. The finished state is already in the document, so with no
+     JS, no motion or no observer every number, flag and image is still there. */
+  var easeS = 'cubic-bezier(.22,.68,.16,1)';
+  function whenSeen(el, cb, opts){
+    if(!el || !('IntersectionObserver' in window)) return;
+    var o = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ cb(e.target); o.unobserve(e.target); } });
+    }, opts || {threshold:.2, rootMargin:'0px 0px -8% 0px'});
+    o.observe(el);
+  }
+
+  /* bars fill when their block comes into view */
+  document.querySelectorAll('.res, .panel, .report').forEach(function(host){
+    whenSeen(host, function(){
+      if(reduce) return;
+      host.querySelectorAll('[data-bar]').forEach(function(el, i){
+        if(!el.animate) return;
+        el.animate([{width:'0%'},{width:(el.dataset.bar||0)+'%'}], {duration:900, delay:i*90, easing:easeS, fill:'both'});
+      });
+    });
+  });
+
+  /* portfolio: the image wipes up inside its frame as the row arrives */
+  document.querySelectorAll('.wcard').forEach(function(card){
+    whenSeen(card, function(){
+      if(reduce) return;
+      var shot = card.querySelector('.shot'), img = card.querySelector('.shot img');
+      if(shot && shot.animate){
+        shot.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}], {duration:950, easing:easeS, fill:'both'});
+      }
+      if(img && img.animate){
+        img.animate([{transform:'scale(1.09) translateY(14px)'},{transform:'scale(1) translateY(0)'}], {duration:1250, easing:easeS, fill:'both'});
+      }
+    });
+  });
+
+  /* the map: pins land one after another, labels settle with them */
+  whenSeen(document.querySelector('.world'), function(map){
+    if(reduce) return;
+    map.querySelectorAll('.pin').forEach(function(p, i){
+      if(!p.animate) return;
+      p.animate([{opacity:0, transform:'translate(-50%,-50%) scale(.4)'},{opacity:1, transform:'translate(-50%,-50%) scale(1)'}],
+        {duration:560, delay:i*110, easing:'cubic-bezier(.2,1.14,.3,1)', fill:'both'});
+      var tag = p.querySelector('.pin-tag');
+      if(tag) tag.animate([{opacity:0, translate:'0 8px'},{opacity:1, translate:'0 0'}],
+        {duration:520, delay:i*110+140, easing:easeS, fill:'both'});
+    });
+  });
+
+  /* flags arrive in sequence */
+  whenSeen(document.querySelector('.flags'), function(row){
+    if(reduce) return;
+    row.querySelectorAll('.flag').forEach(function(f, i){
+      if(!f.animate) return;
+      f.animate([{opacity:0, transform:'translateY(14px)'},{opacity:1, transform:'none'}], {duration:620, delay:i*70, easing:easeS, fill:'both'});
     });
   });
 
