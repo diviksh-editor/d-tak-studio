@@ -65,12 +65,12 @@
   },{threshold:.4});
   document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
 
-  /* bars: width comes straight from data-bar, no observer in the path */
+  /* bars: width to data-bar %, written synchronously.
+     No observer: a bar at width 0 has no box, so an observer watching the bar
+     itself never fires and the bar stays empty forever. */
   function fillBars(){
     document.querySelectorAll('[data-bar]').forEach(function(el){
       el.style.width = el.dataset.bar + '%';
-      var row = el.closest('.pbar, .pair, .bar, .fstep');
-      if(row) row.classList.add('bars-on');
     });
   }
   if(document.readyState === 'loading'){
@@ -78,6 +78,7 @@
   } else {
     fillBars();
   }
+  window.addEventListener('load', fillBars);
 
   /* funnel steps fill in sequence */
   var fio=new IntersectionObserver(function(es){
