@@ -1203,3 +1203,32 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
   section:has(.audit){padding-top:20px!important}
   .audit{padding-top:16px!important}
 }
+
+/* 14. recalibration: hero rhythm, stats air, opaque header, free-review gaps */
+@media(max-width:900px){
+  .hero-lines{gap:18px!important;margin-top:clamp(22px,6vw,30px)!important}
+  .hero-lines .hl{font:500 16px/1.6 Inter,sans-serif!important;color:#2C4258!important}
+  .hero-lines .hl i{width:6px!important;height:6px!important;margin-top:10px!important}
+  .hero-lines .hl--ok{font-size:16.5px!important;color:#0B4A85!important}
+  .hero-type .hero-cta{margin-top:clamp(34px,9vw,40px)!important}
+}
+.scale-block{padding:clamp(16px,4.4vw,20px) 0!important}
+.scale-block .sc-body{gap:10px!important}
+.scale-block .tl{margin-top:10px!important}
+.scale-block .sc-flags{margin-top:10px!important}
+
+/* header: fully opaque, colour-matched to the page, no white slab, fade kept */
+.nav.scrolled::before{
+  background:linear-gradient(to bottom,#DDEDFC 0%,#DDEDFC 74%,rgba(221,237,252,.62) 88%,rgba(221,237,252,0) 100%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav.scrolled{background:transparent!important}
+
+/* free review: heading up, every gap below it wider */
+@media(max-width:760px){
+  section:has(.audit){padding-top:6px!important}
+  .audit{padding-top:8px!important}
+  .audit .h2{margin-top:0!important}
+  .audit .check{margin:clamp(34px,9vw,42px) 0 0!important;gap:15px!important}
+  .audit .hero-cta{margin-top:clamp(34px,9vw,42px)!important}
+  .audit .report{margin-top:clamp(34px,9vw,42px)!important}
+}
