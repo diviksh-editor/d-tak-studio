@@ -771,3 +771,6 @@ html.wa.ready .st-l,html.wa.ready .mark,html.wa.ready .wcat{transition:none}
   .world{max-width:none;margin-top:clamp(14px,3vw,22px)}
   .world-map{height:clamp(230px,58vw,300px);width:100%}
 }
+
+/* --- world, v48: hairline separation so neighbouring flag fills read as separate countries --- */
+.world-map .cty-line path{fill:none;stroke:#fff;stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
