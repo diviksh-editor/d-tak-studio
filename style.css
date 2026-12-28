@@ -1247,3 +1247,7 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
   .scale-block .sc-body{flex:1 1 auto!important;width:auto!important}
 }
 .nav .brand img{background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;width:34px!important;height:auto!important}
+
+/* 17. stats rows stretch the full content width */
+.scale{align-items:stretch!important}
+.scale-block{width:100%!important}
