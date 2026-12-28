@@ -559,7 +559,6 @@ html.js .rv.in{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
    ============================================================ */
 .world{position:relative;margin-top:clamp(18px,2.4vw,32px)}
 .world-map{display:block;width:100%;height:auto;overflow:visible}
-.world-map path{fill:#A8CBEE}
 .world-pins{position:absolute;inset:0}
 .pin{position:absolute;transform:translate(-50%,-50%);display:block}
 .pin-dot{display:block;width:12px;height:12px;border-radius:999px;background:#0B4A85;box-shadow:0 0 0 3px #fff,0 6px 14px -6px rgba(11,74,133,.9)}
@@ -604,3 +603,155 @@ html.js .rv.in{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
   .closing-shot{height:clamp(240px,62vw,320px);border-radius:18px}
   .hero-cta .btn{flex:1 1 auto;padding:0 22px}
 }
+
+/* ============================================================
+   v13 — one continuous field, full-width stats, raised cards
+   ============================================================ */
+:root{--blue-line:rgba(11,74,133,.13);--blue-line-soft:rgba(11,74,133,.09)}
+html{background:#F7FBFF}
+body{
+  background-color:#FBFDFF;
+  background-image:
+    radial-gradient(64% 26% at 88% 1%, rgba(111,182,255,.50) 0%, rgba(111,182,255,0) 64%),
+    radial-gradient(52% 18% at 2% 9%, rgba(147,197,253,.40) 0%, rgba(147,197,253,0) 62%),
+    radial-gradient(58% 16% at 76% 26%, rgba(111,182,255,.26) 0%, rgba(111,182,255,0) 64%),
+    radial-gradient(62% 18% at 6% 44%, rgba(147,197,253,.30) 0%, rgba(147,197,253,0) 62%),
+    radial-gradient(60% 16% at 92% 60%, rgba(111,182,255,.28) 0%, rgba(111,182,255,0) 64%),
+    radial-gradient(70% 18% at 16% 78%, rgba(147,197,253,.30) 0%, rgba(147,197,253,0) 62%),
+    radial-gradient(64% 18% at 86% 94%, rgba(111,182,255,.34) 0%, rgba(111,182,255,0) 64%),
+    linear-gradient(180deg,#E9F3FE 0%,#F3F9FF 14%,#FBFDFF 32%,#F1F7FE 52%,#FBFDFF 72%,#EFF6FD 88%,#E7F1FD 100%);
+  background-repeat:no-repeat;background-size:100% 100%;background-attachment:scroll;
+}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size:200px 200px;opacity:.05}
+.hero,.sec,.sec--panel,.closing{background:transparent!important}
+.sec::after,.sec--panel::after,.hero::after{display:none}
+
+/* --- the proof row owns its own full line --- */
+.scale{margin-top:clamp(46px,6vw,88px);border-top:1px solid var(--blue-line);padding-top:0}
+.scale-row{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:0;align-items:start}
+.sc{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:clamp(20px,2.6vw,34px) clamp(16px,2.8vw,40px);border-left:1px solid var(--blue-line-soft);min-width:0}
+.sc:first-child{border-left:0;padding-left:0}
+.sc-n{font:400 clamp(42px,5.4vw,74px)/0.9 'Fredoka One',Inter,sans-serif;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.sc-l{font:600 11px/1.25 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.tl{width:100%;max-width:280px;margin-top:4px;display:flex;flex-direction:column;gap:7px}
+.tl-track{position:relative;display:block;height:3px;border-radius:3px;background:rgba(11,74,133,.12);overflow:hidden}
+.tl-track i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:3px;background:linear-gradient(90deg,#0B4A85,#6FB6FF)}
+.tl-years{display:flex;justify-content:space-between;font:600 9.5px/1 Inter,sans-serif;letter-spacing:.14em;color:rgba(75,85,99,.85)}
+.sc-flags{display:flex;gap:5px;margin-top:2px}
+.sc-flags .fl{width:18px;height:12px;border-radius:2px;box-shadow:0 0 0 1px rgba(17,24,39,.08);display:block}
+
+/* --- the statement under the stats, set as display type --- */
+.statement{font:400 clamp(28px,4.4vw,62px)/1.03 'Fredoka One',Inter,sans-serif;letter-spacing:-.028em;max-width:24ch;padding-bottom:.04em}
+.statement .st-l{display:block}
+.head:has(.statement){margin-bottom:clamp(30px,3.6vw,52px)}
+
+/* --- services: raised blocks, not flat rows --- */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);border-top:0}
+.card{display:block!important;background:#fff;border:1px solid var(--blue-line)!important;border-radius:20px!important;padding:clamp(22px,2.4vw,32px)!important;
+  box-shadow:0 1px 2px rgba(17,24,39,.04),0 16px 34px -26px rgba(11,74,133,.45)!important;transform:none;
+  transition:transform .38s cubic-bezier(.22,.68,.16,1),box-shadow .38s cubic-bezier(.22,.68,.16,1),border-color .3s ease!important}
+.card:hover{transform:translateY(-6px)!important;border-color:rgba(11,74,133,.26)!important;box-shadow:0 2px 4px rgba(17,24,39,.04),0 30px 56px -30px rgba(11,74,133,.5)!important}
+.card-ico{grid-row:auto!important;width:48px!important;height:48px!important;margin:0 0 18px!important;border-radius:14px!important;
+  background:linear-gradient(150deg,#EAF3FE,#DCEAFB)!important;border:1px solid rgba(11,74,133,.1)!important;
+  transition:transform .4s cubic-bezier(.2,1.14,.3,1),background .3s ease}
+.card:hover .card-ico{transform:rotate(-5deg) scale(1.06)}
+.card h3{margin:0 0 4px}
+.marks{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(12px,1.8vw,20px);margin-top:20px;padding-top:16px;border-top:1px solid var(--blue-line-soft)}
+.mark{display:inline-flex;align-items:center;gap:7px;height:18px;color:#64748B;opacity:.8;transition:opacity .3s ease,color .3s ease,transform .35s cubic-bezier(.2,1.14,.3,1)}
+.mark svg{height:16px;width:auto;fill:currentColor;display:block}
+.mark svg{height:15px}
+.mk-name{font:600 11.5px/1 Inter,sans-serif;letter-spacing:.02em;color:inherit;white-space:nowrap}
+.marks{gap:clamp(10px,1.4vw,18px) clamp(14px,2vw,24px)}
+.card:hover .mark{opacity:1;color:#0B4A85}
+.mark:hover{transform:translateY(-2px)}
+@media (max-width:860px){
+  .cards{grid-template-columns:1fr}
+  .scale-row{grid-template-columns:1fr}
+  .sc{padding:18px 0;border-left:0;border-top:1px solid var(--blue-line-soft)}
+  .sc:first-child{border-top:0}
+  .sc-n{font-size:clamp(40px,12vw,54px)}
+}
+
+/* --- world: real countries, filled with their flag, dots converge to form the map --- */
+.world{position:relative;margin-top:clamp(20px,2.6vw,36px)}
+.world-map{display:block;width:100%;height:auto;overflow:hidden}
+.wmap{fill:#BFD8F2}
+.wmap--near{fill:#A8CBEE;opacity:.55}
+.world-map .cty{stroke:#fff;stroke-width:1.2;paint-order:stroke;stroke-linejoin:round;
+  filter:drop-shadow(0 6px 12px rgba(11,74,133,.22))}
+.world-map .cty--us{fill:url(#fp-us)}
+.world-map .cty--ca{fill:url(#fp-ca)}
+.world-map .cty--gb{fill:url(#fp-gb)}
+.world-map .cty--de{fill:url(#fp-de)}
+.world-map .cty--es{fill:url(#fp-es)}
+.world-map .cty--ng{fill:url(#fp-ng)}
+.wmap{transform-box:fill-box;transform-origin:center center}
+
+
+/* --- flags: one block each, one size each, Nigeria first --- */
+.flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);
+  margin-top:clamp(26px,3.2vw,44px);border:0!important;grid-auto-rows:1fr}
+.flag{display:flex!important;flex-direction:column;align-items:flex-start;gap:14px;
+  padding:clamp(16px,2vw,24px)!important;border:1px solid var(--blue-line)!important;border-left:1px solid var(--blue-line)!important;
+  border-radius:16px;background:rgba(255,255,255,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:transform .38s cubic-bezier(.22,.68,.16,1),box-shadow .38s cubic-bezier(.22,.68,.16,1),border-color .3s ease,background .3s ease}
+.flag:hover{transform:translateY(-4px);background:#fff;border-color:rgba(11,74,133,.26)!important;
+  box-shadow:0 22px 40px -30px rgba(11,74,133,.55)}
+.flag-box{display:block;width:54px;height:36px;border-radius:7px;overflow:hidden;flex:none;
+  box-shadow:0 6px 14px -8px rgba(17,24,39,.55),0 0 0 1px rgba(17,24,39,.07)}
+.flag-box .fl{width:100%;height:100%;display:block;border-radius:0}
+.flag-name{font:600 12.5px/1.3 Inter,sans-serif;color:var(--ink-2);letter-spacing:.02em}
+.world-flags{display:grid!important}
+
+/* --- portfolio: their category, top-left of the shot --- */
+.wcard .shot{position:relative}
+.wcat{position:absolute;top:12px;left:12px;z-index:2;font:600 10px/1 Inter,sans-serif;letter-spacing:.15em;text-transform:uppercase;
+  color:#0B4A85;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:7px 11px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 18px -12px rgba(17,24,39,.6)}
+
+/* --- intro: particles gather into the mark, the name arrives, both fly to the header --- */
+.intro{display:none;position:fixed;inset:0;z-index:200;place-items:center;
+  background:radial-gradient(70% 55% at 50% 44%,#FFFFFF 0%,#EEF6FE 48%,#DFEDFD 100%)}
+html.introing .intro{display:grid}
+html.introing,html.introing body{overflow:hidden}
+html.introing .brand{opacity:0!important}
+.intro-inner{display:flex;align-items:center;gap:clamp(10px,1.8vw,18px);transform-origin:center center;will-change:transform}
+.intro-mark{position:relative;display:block;width:clamp(58px,8vw,80px);height:clamp(63px,8.7vw,87px)}
+.intro-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.intro-word{font:400 clamp(21px,3.4vw,32px)/1 'Fredoka One',Inter,sans-serif;letter-spacing:-.02em;color:var(--ink);opacity:0;white-space:nowrap}
+
+/* --- micro motion: everything that can answer a touch does --- */
+.btn{transition:transform .2s cubic-bezier(.22,.68,.16,1),box-shadow .3s ease,background .2s ease,border-color .2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn--accent:hover{box-shadow:0 16px 30px -16px rgba(11,74,133,.7)}
+.btn:active{transform:translateY(0) scale(.985)}
+.pin-dot{position:relative}
+.pin-dot::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid rgba(11,74,133,.35);animation:pinpulse 2.6s ease-out infinite}
+@keyframes pinpulse{0%{transform:scale(.5);opacity:.9}70%{transform:scale(1.9);opacity:0}100%{opacity:0}}
+.hv-card{transition:transform .5s cubic-bezier(.22,.68,.16,1),box-shadow .5s ease}
+.closing-shot:hover .hv-card{transform:translateY(-4px)}
+.foot a{position:relative}
+.foot a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .34s cubic-bezier(.22,.68,.16,1);opacity:.6}
+.foot a:hover::after{transform:scaleX(1)}
+.q .a{transition:max-height .42s cubic-bezier(.22,.68,.16,1)}
+.q button i{transition:transform .4s cubic-bezier(.2,1.14,.3,1)}
+.rev{transition:transform .38s cubic-bezier(.22,.68,.16,1),background .3s ease}
+.rev:hover{transform:translateY(-2px)}
+html.js .st-l,html.js .mark,html.js .wcat{opacity:0;transform:translateY(12px)}
+html.js.ready .st-l,html.js.ready .mark,html.js.ready .wcat{opacity:1;transform:none;
+  transition:opacity .7s var(--ease-out),transform .7s cubic-bezier(.22,.68,.16,1)}
+html.wa.ready .st-l,html.wa.ready .mark,html.wa.ready .wcat{transition:none}
+@media (prefers-reduced-motion:reduce){
+  .pin-dot::after{animation:none}
+  html.js .st-l,html.js .mark,html.js .wcat{opacity:1!important;transform:none!important}
+}
+
+/* map labels step off the countries: the flag row below does the naming */
+.pin-tag{display:none!important}
+.pin-dot{width:8px!important;height:8px!important;box-shadow:0 0 0 2.5px #fff,0 4px 10px -4px rgba(11,74,133,.9)!important}
+.pin-dot::after{inset:-3px;border-width:1.5px}
+.world-map .dots{fill:#CBE0F6}
+.world-map .cty{stroke-width:1}
