@@ -1159,3 +1159,12 @@ html,body{overflow-x:hidden;max-width:100%}
 .wcard .shot,.wcard .shot img{transform:none!important;transition:none!important;clip-path:none!important;opacity:1!important}
 .wcard:hover .shot img{transform:none!important}
 html.js .wcard,html.js .wcard.rv,html.js .wcard .rv,html.js .rv:has(.shot){clip-path:none!important;transform:none!important;opacity:1!important;transition:none!important}
+
+/* 8. free review block: no dead space above, even rhythm between the four blocks */
+section:has(.audit){padding-top:clamp(30px,7vw,58px)!important}
+.audit .check{margin:clamp(18px,3.4vw,26px) 0 0!important}
+.audit .hero-cta{margin-top:clamp(18px,3.4vw,26px)!important;padding-top:0!important}
+.audit .report{margin-top:clamp(18px,3.4vw,26px)!important}
+@media(max-width:760px){
+  .audit .report{margin-top:clamp(20px,5vw,28px)!important}
+}
