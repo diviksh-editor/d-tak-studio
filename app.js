@@ -65,17 +65,17 @@
   },{threshold:.4});
   document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
 
-  /* bars: width to data-bar % */
+  /* bars: width to data-bar % (observe the row, not the zero-width bar itself) */
   var bio=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
-      var el=e.target;
-      var v=el.dataset.bar;
-      el.style.width=v+'%';
-      bio.unobserve(el);
+      e.target.querySelectorAll('[data-bar]').forEach(function(el,i){
+        setTimeout(function(){ el.style.width=el.dataset.bar+'%'; }, reduce?0:i*90);
+      });
+      bio.unobserve(e.target);
     });
-  },{threshold:.3});
-  document.querySelectorAll('[data-bar]').forEach(function(el){ bio.observe(el); });
+  },{threshold:.2});
+  document.querySelectorAll('.pair, .bar').forEach(function(p){ bio.observe(p); });
 
   /* funnel steps fill in sequence */
   var fio=new IntersectionObserver(function(es){
