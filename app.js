@@ -519,7 +519,7 @@
       es.forEach(function(e){
         if(!e.isIntersecting || done) return;
         done = true; io.disconnect();
-        var t0 = performance.now(), dur = 1800;
+        var t0 = performance.now(), dur = 2600;
         (function step(t){
           var p = Math.min(1, (t - t0) / dur);
           el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
@@ -637,6 +637,7 @@
     es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.disconnect(); } });
   }, {threshold:.2});
   io.observe(svg);
+  setTimeout(function(){ svg.classList.add('live'); }, 2600);
 })();
 
 /* --- results cards: reveal on scroll, staggered down the section --- */
