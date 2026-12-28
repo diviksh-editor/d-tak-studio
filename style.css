@@ -980,3 +980,40 @@ html,body{overflow-x:hidden;max-width:100%}
   .world{max-width:none!important}
 }
 @media (prefers-reduced-motion:reduce){.wdots .wdot{animation:none}}
+.intro{background:radial-gradient(70% 55% at 50% 44%,rgba(255,255,255,.90) 0%,rgba(238,246,254,.90) 48%,rgba(223,237,253,.92) 100%)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+
+/* --- phone hero: headline near the header, content lines, buttons at the bottom --- */
+.btn--wa{display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;text-align:center;line-height:1}
+.btn--wa span{display:inline-block;line-height:1}
+.wa-ico{width:18px;height:18px;flex:none;display:block}
+.hero-lines{display:none}
+@media (max-width:900px){
+  .hero-first{min-height:calc(100svh - 104px);justify-content:flex-start;padding-top:clamp(4px,2vw,12px);padding-bottom:clamp(12px,3vw,22px);gap:0}
+  .hero-first .hero-cta{margin-top:auto!important;padding-top:clamp(20px,6vw,34px);flex:0 0 auto}
+  .hero-lines{display:flex;flex-direction:column;gap:12px;margin-top:clamp(22px,6vw,34px)}
+  .hero-lines .hl{display:flex;align-items:flex-start;gap:10px;font:500 14.5px/1.45 Inter,sans-serif;color:#31465c;letter-spacing:.005em}
+  .hero-lines .hl i{width:6px;height:6px;border-radius:50%;background:rgba(11,74,133,.55);flex:none;margin-top:8px}
+  .hero-lines .hl--ok{color:#0B4A85;font-weight:600}
+  .hero-lines .hl--ok i{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  .hero-rest .hero-sub{display:none}
+}
+@media (max-width:900px){
+  .hero-first{display:block!important;min-height:0!important;padding-bottom:0!important}
+  .hero-type{display:flex;flex-direction:column;min-height:calc(100svh - 108px);padding-bottom:clamp(12px,3vw,22px)}
+  .hero-type .hero-cta{margin-top:auto!important;padding-top:clamp(18px,5vw,30px)}
+}
+@media (max-width:900px){
+  .hero-type{justify-content:space-between!important}
+  .hero-type .hero-cta{margin-top:0!important;padding-top:0}
+  .hero-lines{margin-top:0}
+}
+@media (max-width:900px){
+  .hero-type{justify-content:flex-start!important}
+  .hero-type .hero-cta{margin-top:auto!important}
+  .hero-lines{margin-top:clamp(16px,4.5vw,26px)!important}
+}
+
+/* --- hero background: darker, darker glow, only a slight fade --- */
+.hero{background:linear-gradient(166deg,#B3D2F2 0%,#C3DDF7 28%,#D5E8FA 56%,#E6F2FD 80%,#F3FAFF 100%)!important}
+.hero::after{display:none!important}
+.hero::before{background:radial-gradient(circle,rgba(48,116,198,.44) 0%,rgba(48,116,198,.16) 44%,rgba(48,116,198,0) 70%)!important;filter:blur(10px)!important}
