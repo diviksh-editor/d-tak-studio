@@ -611,7 +611,7 @@
     pat.setAttribute('width', fw.toFixed(2));
     pat.setAttribute('height', fh.toFixed(2));
     var g = document.createElementNS(NS,'g');
-    g.setAttribute('transform','translate(' + fx.toFixed(2) + ',' + fy.toFixed(2) + ') scale(' + (fw/3).toFixed(4) + ',' + (fh/2).toFixed(4) + ')');
+    g.setAttribute('transform','scale(' + (fw/3).toFixed(4) + ',' + (fh/2).toFixed(4) + ')');
     [].slice.call(src.childNodes).forEach(function(ch){
       if(ch.nodeType === 1) g.appendChild(ch.cloneNode(true));
     });
