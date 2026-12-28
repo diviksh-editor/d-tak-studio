@@ -513,8 +513,13 @@
     var svg = document.querySelector('.world-map');
     if(!svg) return;
     function fit(){
-      if(window.innerWidth < 760) svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-      else svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+      if(window.innerWidth < 760){
+        svg.setAttribute('viewBox','0 0 720 296');
+        svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+      } else {
+        svg.setAttribute('viewBox','60 20 350 170');
+        svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+      }
     }
     fit();
     window.addEventListener('resize', fit);
