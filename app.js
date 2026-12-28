@@ -579,52 +579,24 @@
   io.observe(scale);
 })();
 
-/* --- map: flag map. Each of the six countries is filled with its own flag, --- */
-/* --- drawn at true 3:2 proportions and clipped to the country's own shape. --- */
+/* --- map: the six countries are picked out with a deeper fill and a clear --- */
+/* --- outline over the plain world, and they light up one at a time. --- */
 (function(){
   var svg = document.querySelector('.world-map--phone');
   if(!svg) return;
-  var NS = 'http://www.w3.org/2000/svg';
-  var names = { ca:'Canada', us:'United States', gb:'United Kingdom', de:'Germany', es:'Spain', ng:'Nigeria' };
   var order = ['ca','us','gb','de','es','ng'];
-  var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
   var n = 0;
   order.forEach(function(k){
     var p = svg.querySelector('.pcty--' + k);
-    var src = document.querySelector('svg.fl[aria-label="' + names[k] + ' flag"]');
-    if(!p || !src) return;
+    if(!p) return;
     p.style.setProperty('display','inline','important');
-    var b = p.getBBox();
-    p.style.removeProperty('display');
-    if(!b || !b.width) return;
-    var bw = b.width, bh = b.height;
-    // cover-fit the 3:2 flag over the country box, centred, so nothing is stretched
-    var fw = Math.max(bw, bh * 1.5);
-    var fh = fw * 2 / 3;
-    var fx = b.x + (bw - fw) / 2;
-    var fy = b.y + (bh - fh) / 2;
-    var pat = document.createElementNS(NS,'pattern');
-    pat.setAttribute('id','fm-' + k);
-    pat.setAttribute('patternUnits','userSpaceOnUse');
-    pat.setAttribute('x', fx.toFixed(2));
-    pat.setAttribute('y', fy.toFixed(2));
-    pat.setAttribute('width', fw.toFixed(2));
-    pat.setAttribute('height', fh.toFixed(2));
-    var g = document.createElementNS(NS,'g');
-    g.setAttribute('transform','scale(' + (fw/3).toFixed(4) + ',' + (fh/2).toFixed(4) + ')');
-    [].slice.call(src.childNodes).forEach(function(ch){
-      if(ch.nodeType === 1) g.appendChild(ch.cloneNode(true));
-    });
-    pat.appendChild(g);
-    defs.appendChild(pat);
-    p.style.setProperty('fill','url(#fm-' + k + ')','important');
+    p.style.setProperty('fill','#A9C9EC','important');
     p.style.setProperty('fill-opacity','1','important');
     p.style.setProperty('stroke','#0B4A85','important');
-    p.style.setProperty('stroke-width','2.2','important');
-    p.style.setProperty('stroke-opacity','.5','important');
+    p.style.setProperty('stroke-width','2.4','important');
+    p.style.setProperty('stroke-opacity','.6','important');
+    p.style.setProperty('stroke-linejoin','round','important');
     p.style.setProperty('paint-order','stroke','important');
-    p.style.setProperty('filter','drop-shadow(0 4px 8px rgba(11,74,133,.22))','important');
-    p.style.transitionDelay = (n * 220) + 'ms';
     n++;
   });
   if(!n) return;
