@@ -575,6 +575,58 @@
     cards.forEach(function(c){ io.observe(c); });
   })();
 
+  /* v142: one small round pin per country - a blue dot with that country's
+     flag inside it - sitting on the country. The blue fill underneath stays. */
+  (function(){
+    var NS = 'http://www.w3.org/2000/svg';
+    var ART = {
+      ca:'<rect width="3" height="2" fill="#D52B1E"/><rect x="0.75" width="1.5" height="2" fill="#fff"/><rect x="2.25" width="0.75" height="2" fill="#D52B1E"/>',
+      us:'<rect width="3" height="2" fill="#fff"/><rect y="0" width="3" height="0.154" fill="#B22234"/><rect y="0.308" width="3" height="0.154" fill="#B22234"/><rect y="0.615" width="3" height="0.154" fill="#B22234"/><rect y="0.923" width="3" height="0.154" fill="#B22234"/><rect y="1.231" width="3" height="0.154" fill="#B22234"/><rect y="1.538" width="3" height="0.154" fill="#B22234"/><rect y="1.846" width="3" height="0.154" fill="#B22234"/><rect width="1.35" height="1.077" fill="#3C3B6E"/>',
+      gb:'<rect width="3" height="2" fill="#012169"/><path d="M0 0 3 2M3 0 0 2" stroke="#fff" stroke-width=".4"/><path d="M0 0 3 2M3 0 0 2" stroke="#C8102E" stroke-width=".24"/><path d="M1.5 0V2M0 1H3" stroke="#fff" stroke-width=".667"/><path d="M1.5 0V2M0 1H3" stroke="#C8102E" stroke-width=".4"/>',
+      de:'<rect width="3" height="0.667" fill="#000"/><rect y="0.667" width="3" height="0.667" fill="#DD0000"/><rect y="1.333" width="3" height="0.667" fill="#FFCE00"/>',
+      es:'<rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/>',
+      ng:'<rect width="3" height="2" fill="#008751"/><rect x="1" width="1" height="2" fill="#fff"/>'
+    };
+    var POS = { ca:[160,60], us:[130,118], gb:[548,136], de:[604,152], es:[541,230], ng:[594,361] };
+    var R = 26, FR = 19;
+    var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
+    if(!maps.length) return;
+    maps.forEach(function(svg, mi){
+      var defs = svg.querySelector('defs');
+      if(!defs){ defs = document.createElementNS(NS,'defs'); svg.insertBefore(defs, svg.firstChild); }
+      var g = document.createElementNS(NS,'g');
+      g.setAttribute('class','fpins');
+      Object.keys(POS).forEach(function(k){
+        var x = POS[k][0], y = POS[k][1];
+        var cp = document.createElementNS(NS,'clipPath');
+        cp.setAttribute('id','fp-' + k + '-' + mi);
+        cp.setAttribute('clipPathUnits','userSpaceOnUse');
+        var cc = document.createElementNS(NS,'circle');
+        cc.setAttribute('cx',0); cc.setAttribute('cy',0); cc.setAttribute('r',FR);
+        cp.appendChild(cc); defs.appendChild(cp);
+
+        var pin = document.createElementNS(NS,'g');
+        pin.setAttribute('transform','translate(' + x + ',' + y + ')');
+        var disc = document.createElementNS(NS,'circle');
+        disc.setAttribute('r',R); disc.setAttribute('fill','#0B4A85');
+        var inner = document.createElementNS(NS,'g');
+        inner.setAttribute('clip-path','url(#fp-' + k + '-' + mi + ')');
+        var fl = document.createElementNS(NS,'svg');
+        fl.setAttribute('x',-FR); fl.setAttribute('y',-(FR*2/3));
+        fl.setAttribute('width',FR*2); fl.setAttribute('height',FR*4/3);
+        fl.setAttribute('viewBox','0 0 3 2');
+        fl.innerHTML = ART[k];
+        inner.appendChild(fl);
+        var ring = document.createElementNS(NS,'circle');
+        ring.setAttribute('r',R-1.6); ring.setAttribute('fill','none');
+        ring.setAttribute('stroke','#fff'); ring.setAttribute('stroke-width','2.4');
+        pin.appendChild(disc); pin.appendChild(inner); pin.appendChild(ring);
+        g.appendChild(pin);
+      });
+      svg.appendChild(g);
+    });
+  })();
+
 /* --- stats numbers count up in sequence: 7+, then 120+, then 18+ --- */
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
