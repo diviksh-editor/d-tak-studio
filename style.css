@@ -1505,3 +1505,65 @@ html.js .card.in,html.js .wcard.in,html.js .rev.in,html.js .report.in{
   mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 30px),rgba(0,0,0,0) 100%);
 }
 @media print{.nav-blur{display:none}}
+
+/* v129: content is painted at full opacity always. Entry animation is added on top
+   and plays from its own first keyframe, so nothing can ever be caught invisible. */
+html.js .rv,html.js .rv.in,
+html.js .card,html.js .card.in,
+html.js .stat,html.js .stat.in,
+html.js .res,html.js .res.in,
+html.js .panel,html.js .panel.in,
+html.js .audit,html.js .audit.in,
+html.js .head,html.js .head.in,
+html.js .q,html.js .q.in,
+html.js .report,html.js .report.in,
+html.js .values span,html.js .values span.in,
+html.js .wcard .body,html.js .wcard .body.in{
+  opacity:1!important;
+  clip-path:none!important;
+  visibility:visible!important;
+  transform:none!important;
+}
+html.js .rv.in,
+html.js .card.in,
+html.js .stat.in,
+html.js .res.in,
+html.js .panel.in,
+html.js .audit.in,
+html.js .head.in,
+html.js .q.in,
+html.js .report.in,
+html.js .values span.in,
+html.js .wcard .body.in{
+  animation:rvIn 780ms cubic-bezier(.22,.68,.16,1) backwards;
+  animation-delay:calc(var(--i,0) * 70ms);
+}
+@keyframes rvIn{
+  from{opacity:.45;transform:translateY(84px) scale(.945)}
+  to{opacity:1;transform:none}
+}
+/* soft diffuse card shadow: no dark edge, no dark corner */
+.card,.wcard,.panel,.report{
+  box-shadow:0 12px 32px -12px rgba(15,23,42,.16),0 2px 8px rgba(15,23,42,.05)!important;
+}
+@media (prefers-reduced-motion:reduce){
+  html.js .rv.in,html.js .card.in,html.js .stat.in,html.js .res.in,html.js .panel.in,
+  html.js .audit.in,html.js .head.in,html.js .q.in,html.js .report.in{animation:none!important}
+}
+
+/* v129b: the portfolio card and its image animate in from their own first keyframe */
+html.js .wcard,html.js .wcard.in,html.js .wcard:not(.in){
+  opacity:1!important;clip-path:none!important;visibility:visible!important;transform:none!important;
+}
+html.js .wcard.in{
+  animation:rvIn 820ms cubic-bezier(.22,.68,.16,1) backwards;
+  animation-delay:calc(var(--i,0) * 70ms);
+}
+html.js .wcard.in .shot{
+  animation:shotIn 900ms cubic-bezier(.22,.68,.16,1) backwards;
+  animation-delay:calc(var(--i,0) * 70ms + 60ms);
+}
+@keyframes shotIn{
+  from{opacity:.55;transform:scale(1.07)}
+  to{opacity:1;transform:scale(1)}
+}
