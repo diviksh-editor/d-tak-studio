@@ -188,10 +188,16 @@
     runIntro();
   });
 
-  /* safety: never leave content hidden, even if the observer never fires */
+  /* safety: never leave content hidden, even if the observer never fires.
+     Only what is on screen right now is force-revealed, so anything below the
+     fold still plays its own entrance when it is scrolled to. */
   setTimeout(function(){
-    document.querySelectorAll('.rv, .h1, .h2').forEach(function(e){ e.classList.add('in'); });
-  }, 1600);
+    var h = window.innerHeight || 800;
+    document.querySelectorAll('.rv, .h1, .h2').forEach(function(e){
+      var r = e.getBoundingClientRect();
+      if(r.top < h * 0.96 && r.bottom > 0) e.classList.add('in');
+    });
+  }, 1000);
 
   /* counters */
   function count(el){
@@ -606,10 +612,15 @@
     }, {threshold:.5});
     io.observe(scale);
   }
-  // if he never scrolls at all, still let the numbers land rather than sit at zero
+  // if the strip is on screen when the page settles, count straight away:
+  // never leave 0+ sitting there
   setTimeout(function(){
     if(!running && !timers.length && inView()) run();
-  }, 9000);
+  }, 1000);
+  // and as a last resort, never leave zeros on screen
+  setTimeout(function(){
+    if(!running && !timers.length && nums[0].textContent !== finalOf(nums[0]) && inView()) run();
+  }, 7000);
 })();
 
 /* --- map: the six countries carry their own flag colours, drawn as plain --- */
@@ -681,6 +692,20 @@
         g.appendChild(rect(x, y, w, h, '#FFFFFF', clipId));
         for(var i = 0; i < 13; i += 2) g.appendChild(rect(x, y + i*h/13, w, h/13, '#B22234', clipId));
         g.appendChild(rect(x, y, w*0.42, h*7/13, '#3C3B6E', clipId));
+        // stars: 5 rows, offset alternate rows, inside the canton
+        var cw = w*0.42, ch = h*7/13, sr = Math.max(ch*0.045, 0.18);
+        for(var row = 0; row < 5; row++){
+          var cols = (row % 2 === 0) ? 5 : 4;
+          for(var col = 0; col < cols; col++){
+            var cx = x + cw * ((col + (row % 2 === 0 ? 1 : 1.5)) / 6.2);
+            var cy = y + ch * ((row + 0.9) / 5.6);
+            var st = document.createElementNS(NS,'circle');
+            st.setAttribute('cx', cx.toFixed(2)); st.setAttribute('cy', cy.toFixed(2));
+            st.setAttribute('r', sr.toFixed(2)); st.setAttribute('fill', '#FFFFFF');
+            st.setAttribute('clip-path', 'url(#' + clipId + ')');
+            g.appendChild(st);
+          }
+        }
       } else if(k === 'gb'){
         g.appendChild(rect(x, y, w, h, '#012169', clipId));
         var s1 = document.createElementNS(NS,'path');
@@ -688,6 +713,11 @@
         s1.setAttribute('stroke','#FFFFFF'); s1.setAttribute('stroke-width',(h*0.22).toFixed(2)); s1.setAttribute('fill','none');
         s1.setAttribute('clip-path','url(#' + clipId + ')');
         g.appendChild(s1);
+        var s2 = document.createElementNS(NS,'path');
+        s2.setAttribute('d','M'+x+' '+y+'L'+(x+w)+' '+(y+h)+'M'+(x+w)+' '+y+'L'+x+' '+(y+h));
+        s2.setAttribute('stroke','#C8102E'); s2.setAttribute('stroke-width',(h*0.11).toFixed(2)); s2.setAttribute('fill','none');
+        s2.setAttribute('clip-path','url(#' + clipId + ')');
+        g.appendChild(s2);
         g.appendChild(rect(x + w/2 - h*0.17, y, h*0.34, h, '#FFFFFF', clipId));
         g.appendChild(rect(x, y + h/2 - h*0.17, w, h*0.34, '#FFFFFF', clipId));
         g.appendChild(rect(x + w/2 - h*0.1, y, h*0.2, h, '#C8102E', clipId));
@@ -745,19 +775,27 @@
   function reveal(el){ if(el) el.classList.add('in'); }
   function check(){
     els.forEach(function(el){
-      if(!el.classList.contains('in') && inView(el, 1.15)) reveal(el);
+      if(!el.classList.contains('in') && inView(el, 0.96)) reveal(el);
     });
   }
+  // stagger each card inside its own group so they arrive one after another
+  els.forEach(function(el){
+    var p = el.parentNode, i = 0, c = el;
+    while(c && c.previousElementSibling){ i++; c = c.previousElementSibling; }
+    el.style.setProperty('--i', i);
+  });
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
       es.forEach(function(e){ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); } });
-    }, {threshold:.12, rootMargin:'0px 0px -4% 0px'});
+    }, {threshold:.08, rootMargin:'0px 0px -2% 0px'});
     els.forEach(function(el){ io.observe(el); });
   }
   window.addEventListener('scroll', check, {passive:true});
   window.addEventListener('resize', check);
   window.addEventListener('load', check);
-  check();
+  // let the first paint show the resting state, then reveal: an on-screen card
+  // still plays its full transition instead of appearing already finished
+  requestAnimationFrame(function(){ setTimeout(check, 120); });
   // fail-safe: only ever reveals what is on screen, so a missed trigger cannot
   // leave a card blank, and a card still below the fold keeps its animation
   var n = 0;
