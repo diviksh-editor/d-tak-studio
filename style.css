@@ -1398,3 +1398,13 @@ html.js .wcard.imgin .shot img{transform:scale(1)}
   .world-map--desk{height:clamp(340px,56vw,520px)!important}
   .world-map--phone{height:auto!important;max-height:none!important}
 }
+
+/* --- v148: in the band, the service cards were block-flow, so the logo row
+   dropped wherever the text ended and left a tall blank strip under it - two
+   cards side by side read as one full card and one empty box. Make the card a
+   column and pin its last row (the logos) to the bottom edge. --- */
+@media (min-width:521px) and (max-width:1000px){
+  .cards > .card{display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+  .cards > .card > *:last-child{margin-top:auto!important;margin-bottom:0!important}
+  .cards > .card > .tags{margin-bottom:14px!important}
+}
