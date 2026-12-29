@@ -587,8 +587,8 @@
       es:'<rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/>',
       ng:'<rect width="3" height="2" fill="#008751"/><rect x="1" width="1" height="2" fill="#fff"/>'
     };
-    var POS = { ca:[160,60], us:[130,118], gb:[548,136], de:[604,152], es:[541,230], ng:[594,361] };
-    var RD = 18, FRD = 13, RP = 32, FRP = 23;
+    var POS = { ca:[158,76], us:[160,221], gb:[548,136], de:[602,153], es:[543,224], ng:[593,360] };
+    var RD = 20, FRD = 15, RP = 40, FRP = 29;
     var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
     if(!maps.length) return;
     maps.forEach(function(svg, mi){
