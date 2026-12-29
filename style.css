@@ -1726,3 +1726,15 @@ html.js .tags.tags-in .tag:nth-child(3){animation-delay:140ms}
   overflow:hidden!important;
 }
 .wcard .body{padding:20px 22px 22px!important}
+
+/* v137: no card boxes in the results block - funnel, traffic sources and performance
+   sit directly on the page background, labels, bars and values unchanged */
+.res,.panel,.perf{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.res .bar,.panel .bar,.perf .track{background:rgba(15,23,42,.08)!important}
