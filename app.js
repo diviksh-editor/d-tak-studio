@@ -531,39 +531,15 @@
   });
 })();
 
-  /* the whole world on a phone and on a desktop: frame the six countries with margin */
+  /* the whole world on both widths: all countries visible, nothing cropped */
   (function(){
     var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
     if(!maps.length) return;
-    var keys = ['ca','us','gb','de','es','ng'];
-    function unionOf(svg){
-      var u = null;
-      keys.forEach(function(k){
-        var p = svg.querySelector('.pcty--' + k);
-        if(!p) return;
-        var b;
-        try { b = p.getBBox(); } catch(e){ return; }
-        if(!b || !b.width) return;
-        u = u ? { x1:Math.min(u.x1,b.x), y1:Math.min(u.y1,b.y),
-                  x2:Math.max(u.x2,b.x+b.width), y2:Math.max(u.y2,b.y+b.height) }
-              : { x1:b.x, y1:b.y, x2:b.x+b.width, y2:b.y+b.height };
-      });
-      return u;
-    }
+    var VB = '-165 -280 1470 940';
     function fit(){
-      var u = null, i;
-      for(i=0;i<maps.length && !u;i++) u = unionOf(maps[i]);
-      if(!u) return;
-      var w = u.x2-u.x1, h = u.y2-u.y1;
-      if(!(w>0 && h>0)) return;
-      // 8% margin on the phone so nothing touches the 390px edges, 3% on desktop
-      var phone = window.innerWidth < 760;
-      var m = phone ? 0.08 : 0.03;
-      var vw = w*(1+m*2), vh = h*(1+m*2);
-      var vx = u.x1 - w*m, vy = u.y1 - h*m;
       maps.forEach(function(svg){
-        svg.setAttribute('viewBox', [vx.toFixed(1), vy.toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' '));
-        svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+        svg.setAttribute('viewBox', VB);
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       });
     }
     fit();
@@ -573,12 +549,17 @@
 
 
 /* --- stats numbers count up in sequence: 7+, then 120+, then 18+ --- */
+/* --- starts when the strip is on screen AND he is moving the page, so it --- */
+/* --- cannot burn off before he looks. Slow enough to see. --- */
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var scale = document.querySelector('.scale');
   if(!scale) return;
   var nums = [].slice.call(scale.querySelectorAll('.sc-n'));
   if(!nums.length) return;
+  var DUR = 1700, STAGGER = 700;
+  function finalOf(el){ return (el.dataset.pre || '') + el.dataset.count + (el.dataset.suf || ''); }
+  function zero(el){ el.textContent = (el.dataset.pre || '') + '0' + (el.dataset.suf || ''); }
   function count(el, dur){
     var target = parseFloat(el.dataset.count || '0') || 0;
     var suf = el.dataset.suf || '', pre = el.dataset.pre || '';
@@ -586,166 +567,211 @@
     (function step(t){
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
       el.textContent = pre + Math.round(target * e) + suf;
-      if(p < 1) requestAnimationFrame(step);
+      if(p < 1) requestAnimationFrame(step); else el.textContent = finalOf(el);
     })(t0);
   }
+  var timers = [], running = false;
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
   function run(){
+    clearTimers();
+    running = true;
+    if(reduce){ nums.forEach(function(el){ el.textContent = finalOf(el); }); running = false; return; }
+    nums.forEach(zero);
     nums.forEach(function(el, i){
-      if(reduce){ el.textContent = (el.dataset.pre || '') + el.dataset.count + (el.dataset.suf || ''); return; }
-      setTimeout(function(){ count(el, 950); }, i * 450);
+      timers.push(setTimeout(function(){ count(el, DUR); }, i * STAGGER));
     });
+    timers.push(setTimeout(function(){ running = false; }, nums.length * STAGGER + DUR + 120));
   }
-  if(reduce || !('IntersectionObserver' in window)){ run(); return; }
-  var started = false;
-  function start(){
-    if(started) return;
-    started = true;
-    // let the logo intro finish first, so the count is actually seen
-    var wait = Math.max(0, 1900 - (performance.now() - t0));
-    setTimeout(run, wait);
+  function reset(){ if(running) return; clearTimers(); nums.forEach(zero); }
+  function inView(){
+    var r = scale.getBoundingClientRect(), h = window.innerHeight || 800;
+    return r.top < h * 0.8 && r.bottom > h * 0.15;
   }
-  var t0 = performance.now();
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); start(); } });
-  }, {threshold:.25, rootMargin:'0px 0px -10% 0px'});
-  io.observe(scale);
-  // if the strip is already on screen when the page settles, count then
-  window.addEventListener('load', function(){ setTimeout(start, 700); });
-  setTimeout(start, 3200);
+  if(reduce){ run(); return; }
+  var firstScroll = false;
+  function onScroll(){
+    if(!firstScroll){ firstScroll = true; if(inView() && !running) run(); return; }
+    if(inView() && !running && !timers.length) run();
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('touchmove', onScroll, {passive:true});
+  window.addEventListener('wheel', onScroll, {passive:true});
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting){ reset(); return; }
+        // it is on screen: hold at zero until he actually moves the page
+        if(!running) nums.forEach(zero);
+      });
+    }, {threshold:.5});
+    io.observe(scale);
+  }
+  // if he never scrolls at all, still let the numbers land rather than sit at zero
+  setTimeout(function(){
+    if(!running && !timers.length && inView()) run();
+  }, 9000);
 })();
 
-/* --- map: flag map. Each of the six countries is filled with its own flag --- */
-/* --- at true proportions. The flag is drawn inside a rect that is clipped by --- */
-/* --- a clipPath holding that country's own outline, so no pixel of any flag --- */
-/* --- can ever land on a neighbouring country or on the sea. --- */
+/* --- map: the six countries carry their own flag colours, drawn as plain --- */
+/* --- rects clipped by each country's own outline, so nothing can bleed. --- */
 (function(){
   var NS = 'http://www.w3.org/2000/svg';
-  var names = { ca:'Canada', us:'United States', gb:'United Kingdom', de:'Germany', es:'Spain', ng:'Nigeria' };
   var order = ['ca','us','gb','de','es','ng'];
   var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
-  var total = 0;
+  if(!maps.length) return;
+
+  function rect(x, y, w, h, c, clip){
+    var r = document.createElementNS(NS,'rect');
+    r.setAttribute('x', x.toFixed(2)); r.setAttribute('y', y.toFixed(2));
+    r.setAttribute('width', Math.max(w,0.1).toFixed(2)); r.setAttribute('height', Math.max(h,0.1).toFixed(2));
+    r.setAttribute('fill', c);
+    if(clip) r.setAttribute('clip-path', 'url(#' + clip + ')');
+    return r;
+  }
+
   maps.forEach(function(svg, mi){
-    var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
+    var defs = svg.querySelector('defs');
+    if(!defs){ defs = document.createElementNS(NS,'defs'); svg.insertBefore(defs, svg.firstChild); }
     order.forEach(function(k){
       var p = svg.querySelector('.pcty--' + k);
-      var src = document.querySelector('svg.fl[aria-label="' + names[k] + ' flag"]');
-      if(!p || !src) return;
+      if(!p) return;
       p.style.setProperty('display','inline','important');
-      var b = p.getBBox();
+      var b;
+      try { b = p.getBBox(); } catch(e){ return; }
       if(!b || !b.width) return;
-      // size the flag to the country's main landmass, not to outlying islands
-      var d = p.getAttribute('d') || '';
-      var subs = d.split(/(?=[Mm])/).filter(function(t){ return t.trim().length > 8; });
-      if(subs.length > 1){
-        var best = null, bestArea = 0, probe = document.createElementNS(NS,'path');
-        probe.setAttribute('visibility','hidden');
-        p.parentNode.appendChild(probe);
-        subs.forEach(function(sub){
-          probe.setAttribute('d', sub);
-          var bb = probe.getBBox();
-          var ar = bb.width * bb.height;
-          if(ar > bestArea){ bestArea = ar; best = bb; }
-        });
-        probe.parentNode.removeChild(probe);
-        if(best && best.width > 0) b = best;
+      // clip = the country's own path, so every rect is cut to the outline
+      var clipId = 'cc-' + k + '-' + mi;
+      var cp = document.createElementNS(NS,'clipPath');
+      cp.setAttribute('id', clipId);
+      cp.setAttribute('clipPathUnits','userSpaceOnUse');
+      var clone = p.cloneNode(false);
+      clone.removeAttribute('style'); clone.removeAttribute('class'); clone.removeAttribute('fill');
+      cp.appendChild(clone);
+      defs.appendChild(cp);
+
+      var x = b.x, y = b.y, w = b.width, h = b.height, g = document.createElementNS(NS,'g');
+      if(k === 'ca'){
+        g.appendChild(rect(x, y, w/4, h, '#D80621', clipId));
+        g.appendChild(rect(x + w/4, y, w/2, h, '#FFFFFF', clipId));
+        g.appendChild(rect(x + w*0.75, y, w/4, h, '#D80621', clipId));
+        // leaf: a simple 11-point maple silhouette, centred
+        var lw = Math.min(w*0.34, h*0.62), lh = lw, lx = x + (w-lw)/2, ly = y + (h-lh)/2;
+        var pts = [[50,4],[56,22],[66,15],[63,30],[76,24],[71,38],[84,37],[76,50],[88,58],[72,58],[74,70],[59,64],[57,74],[52,68],[50,94],[48,68],[43,74],[41,64],[26,70],[28,58],[12,58],[24,50],[16,37],[29,38],[24,24],[37,30],[34,15],[44,22]];
+        var d = pts.map(function(q,i){ return (i?'L':'M') + (lx+q[0]/100*lw).toFixed(2) + ' ' + (ly+q[1]/100*lh).toFixed(2); }).join(' ') + ' Z';
+        var leaf = document.createElementNS(NS,'path');
+        leaf.setAttribute('d', d); leaf.setAttribute('fill','#D80621');
+        leaf.setAttribute('clip-path','url(#' + clipId + ')');
+        g.appendChild(leaf);
+      } else if(k === 'us'){
+        g.appendChild(rect(x, y, w, h, '#FFFFFF', clipId));
+        for(var i = 0; i < 13; i += 2) g.appendChild(rect(x, y + i*h/13, w, h/13, '#B22234', clipId));
+        g.appendChild(rect(x, y, w*0.42, h*7/13, '#3C3B6E', clipId));
+      } else if(k === 'gb'){
+        g.appendChild(rect(x, y, w, h, '#012169', clipId));
+        var s1 = document.createElementNS(NS,'path');
+        s1.setAttribute('d','M'+x+' '+y+'L'+(x+w)+' '+(y+h)+'M'+(x+w)+' '+y+'L'+x+' '+(y+h));
+        s1.setAttribute('stroke','#FFFFFF'); s1.setAttribute('stroke-width',(h*0.22).toFixed(2)); s1.setAttribute('fill','none');
+        s1.setAttribute('clip-path','url(#' + clipId + ')');
+        g.appendChild(s1);
+        g.appendChild(rect(x + w/2 - h*0.17, y, h*0.34, h, '#FFFFFF', clipId));
+        g.appendChild(rect(x, y + h/2 - h*0.17, w, h*0.34, '#FFFFFF', clipId));
+        g.appendChild(rect(x + w/2 - h*0.1, y, h*0.2, h, '#C8102E', clipId));
+        g.appendChild(rect(x, y + h/2 - h*0.1, w, h*0.2, '#C8102E', clipId));
+      } else if(k === 'de'){
+        g.appendChild(rect(x, y, w, h/3, '#000000', clipId));
+        g.appendChild(rect(x, y + h/3, w, h/3, '#DD0000', clipId));
+        g.appendChild(rect(x, y + 2*h/3, w, h/3, '#FFCE00', clipId));
+      } else if(k === 'es'){
+        g.appendChild(rect(x, y, w, h/4, '#AA151B', clipId));
+        g.appendChild(rect(x, y + h/4, w, h/2, '#F1BF00', clipId));
+        g.appendChild(rect(x, y + 3*h/4, w, h/4, '#AA151B', clipId));
+      } else if(k === 'ng'){
+        g.appendChild(rect(x, y, w/3, h, '#008751', clipId));
+        g.appendChild(rect(x + w/3, y, w/3, h, '#FFFFFF', clipId));
+        g.appendChild(rect(x + 2*w/3, y, w/3, h, '#008751', clipId));
       }
-      var vb = (src.getAttribute('viewBox') || '0 0 3 2').split(/[ ,]+/).map(Number);
-      var vx = vb[0]||0, vy = vb[1]||0, vw = vb[2]||3, vh = vb[3]||2;
-      // the WHOLE flag, at its own proportions, inside the country: no crop, so the
-      // maple leaf and the US canton stay at real flag scale instead of zooming up
-      var sc = Math.min(b.width/vw, b.height/vh);
-      var fw = vw*sc, fh = vh*sc;
-      var fx = b.x + (b.width - fw)/2;
-      var fy = b.y + (b.height - fh)/2;
-      var uid = k + '-' + mi;
-      // the flag, drawn once from the tile's own origin
-      var pat = document.createElementNS(NS,'pattern');
-      pat.setAttribute('id','fm-' + uid);
-      pat.setAttribute('patternUnits','userSpaceOnUse');
-      pat.setAttribute('patternContentUnits','userSpaceOnUse');
-      // the tile IS the flag box, so the flag repeats edge to edge with no gaps
-      // and nothing of it can land outside the country's own clipped outline
-      pat.setAttribute('x', fx.toFixed(2));
-      pat.setAttribute('y', fy.toFixed(2));
-      pat.setAttribute('width', Math.max(fw,1).toFixed(2));
-      pat.setAttribute('height', Math.max(fh,1).toFixed(2));
-      // a nested <svg> paints the flag inside the tile and clips it to the tile, so the
-      // flag keeps its own proportions and cannot spill past the country's outline
-      var inner = document.createElementNS(NS,'svg');
-      inner.setAttribute('x', fx.toFixed(2));
-      inner.setAttribute('y', fy.toFixed(2));
-      inner.setAttribute('width', Math.max(fw,1).toFixed(2));
-      inner.setAttribute('height', Math.max(fh,1).toFixed(2));
-      inner.setAttribute('viewBox', [vx, vy, vw, vh].join(' '));
-      inner.setAttribute('preserveAspectRatio','xMidYMid meet');
-      inner.setAttribute('overflow','hidden');
-      [].slice.call(src.childNodes).forEach(function(ch){
-        if(ch.nodeType === 1) inner.appendChild(ch.cloneNode(true));
-      });
-      pat.appendChild(inner);
-      defs.appendChild(pat);
-      // the country's own outline, as a clip
-      var clip = document.createElementNS(NS,'clipPath');
-      clip.setAttribute('id','cf-' + uid);
-      clip.setAttribute('clipPathUnits','userSpaceOnUse');
-      var cp = p.cloneNode(false);
-      cp.removeAttribute('style');
-      cp.removeAttribute('class');
-      cp.removeAttribute('fill');
-      clip.appendChild(cp);
-      defs.appendChild(clip);
-      // solid brand fill on the country itself: the outline is the fill's only edge
-      p.style.setProperty('fill','#2E7CD6','important');
+      p.style.setProperty('fill','#B7D3F1','important');
       p.style.setProperty('stroke','none','important');
-      // clean border over the flag
+      p.parentNode.insertBefore(g, p.nextSibling);
       var o = p.cloneNode(false);
-      o.removeAttribute('class');
-      o.removeAttribute('style');
+      o.removeAttribute('class'); o.removeAttribute('style');
       o.setAttribute('fill','none');
       o.setAttribute('stroke','#0B4A85');
-      o.setAttribute('stroke-width','2.6');
-      o.setAttribute('stroke-opacity','.7');
+      o.setAttribute('stroke-width','1.6');
+      o.setAttribute('stroke-opacity','.55');
       o.setAttribute('stroke-linejoin','round');
       o.setAttribute('pointer-events','none');
-      p.parentNode.insertBefore(o, p.nextSibling);
-      total++;
+      p.parentNode.insertBefore(o, g.nextSibling);
     });
   });
-  if(!total) return;
-  maps.forEach(function(svg){
+
+  var maps2 = maps;
+  maps2.forEach(function(svg){
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce || !('IntersectionObserver' in window)){ svg.classList.add('live'); return; }
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.disconnect(); } });
-    }, {threshold:.2});
+      es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.unobserve(svg); } });
+    }, {threshold:.1});
     io.observe(svg);
     setTimeout(function(){ svg.classList.add('live'); }, 2600);
   });
 })();
 
-/* --- fail-safe: the case-study cards are revealed by their own observer, and --- */
-/* --- also by a plain scroll check and a timer, so a missed trigger can never --- */
-/* --- leave the Portfolio section blank on a phone. --- */
+/* --- every card reveals itself when it actually comes into view, and a --- */
+/* --- view-scoped fail-safe means nothing can stay invisible on screen. --- */
 (function(){
-  var cards = [].slice.call(document.querySelectorAll('.wcard'));
-  if(!cards.length) return;
-  function showAll(){ cards.forEach(function(c){ c.classList.add('in'); }); }
+  var els = [].slice.call(document.querySelectorAll('.wcard, .card, .rev, .report'));
+  if(!els.length) return;
+  function vh(){ return window.innerHeight || 800; }
+  function inView(el, mult){
+    var r = el.getBoundingClientRect(), h = vh();
+    return r.top < h * (mult || 1.05) && r.bottom > 0;
+  }
+  function reveal(el){ if(el) el.classList.add('in'); }
   function check(){
-    var vh = window.innerHeight || 800;
-    cards.forEach(function(c){
-      var r = c.getBoundingClientRect();
-      if(r.top < vh * 1.25 && r.bottom > -vh * 0.25) c.classList.add('in');
+    els.forEach(function(el){
+      if(!el.classList.contains('in') && inView(el, 1.15)) reveal(el);
     });
   }
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, {threshold:0, rootMargin:'400px 0px 400px 0px'});
-    cards.forEach(function(c){ io.observe(c); });
+      es.forEach(function(e){ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); } });
+    }, {threshold:.12, rootMargin:'0px 0px -4% 0px'});
+    els.forEach(function(el){ io.observe(el); });
   }
   window.addEventListener('scroll', check, {passive:true});
   window.addEventListener('resize', check);
+  window.addEventListener('load', check);
   check();
-  setTimeout(showAll, 1200);
-  window.addEventListener('load', function(){ check(); setTimeout(showAll, 600); });
+  // fail-safe: only ever reveals what is on screen, so a missed trigger cannot
+  // leave a card blank, and a card still below the fold keeps its animation
+  var n = 0;
+  var t = setInterval(function(){
+    check();
+    if(++n > 40) clearInterval(t);
+  }, 700);
+})();
+
+/* --- map entrance: the map settles in and the flag row follows, only when seen --- */
+(function(){
+  var map = document.querySelector('.world-map--phone') || document.querySelector('.world-map');
+  var row = document.querySelector('.ctyline');
+  if(!map && !row) return;
+  function vh(){ return window.innerHeight || 800; }
+  function near(el){ var r = el.getBoundingClientRect(); return r.top < vh()*0.9 && r.bottom > 0; }
+  function go(){
+    if(map && !map.classList.contains('live') && near(map)) map.classList.add('live');
+    if(row && !row.classList.contains('live') && near(row)) row.classList.add('live');
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('live'); io.unobserve(e.target); } });
+    }, {threshold:.15});
+    if(map) io.observe(map);
+    if(row) io.observe(row);
+  }
+  window.addEventListener('scroll', go, {passive:true});
+  window.addEventListener('resize', go);
+  go();
+  var n = 0, t = setInterval(function(){ go(); if(++n > 40) clearInterval(t); }, 700);
 })();
