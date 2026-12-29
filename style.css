@@ -1350,3 +1350,30 @@ html.js .wcard.imgin .shot img{transform:scale(1)}
   .hero-first{min-height:min(calc(100svh - 104px),700px)!important}
   .hero-type{min-height:min(calc(100svh - 108px),700px)}
 }
+
+/* --- v144: the 600-1000px band (a phone in desktop mode, a small tablet) was
+   inheriting the desktop composition at a width too narrow for it. Give it its
+   own: full-width 2-up services, five equal review cards, a rounded audit band,
+   and a map and heading that read at this size. 390 is untouched. --- */
+@media (min-width:521px) and (max-width:1000px){
+  /* services: full-width grid of cards, rule attached to the grid */
+  .cards{grid-template-columns:1fr 1fr!important;gap:16px!important;border-top:1px solid var(--line)!important;padding-top:22px!important;width:100%!important}
+  .card{display:block!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:18px!important;padding:22px!important;box-shadow:none!important;transform:none!important}
+  .card-ico{grid-row:auto!important;width:40px!important;height:40px!important;margin:0 0 14px!important;background:var(--accent-soft)!important;border:0!important;border-radius:12px!important}
+  /* reviews: five equal cards in one regular grid */
+  .revs--lead{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:16px!important;border-top:0!important}
+  .revs--lead .rev-grid{display:contents!important}
+  .revs--lead .rev-lead,.revs--lead .rev{
+    display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+    background:#fff!important;border:1px solid var(--line)!important;border-radius:18px!important;
+    padding:20px!important;margin:0!important;min-height:0!important;height:auto!important;
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 14px 30px -24px rgba(11,74,133,.55)!important;
+    transform:none!important
+  }
+  /* audit band keeps the page's card radius instead of square corners */
+  .audit{border:1px solid var(--line)!important;border-radius:22px!important;background:linear-gradient(135deg,#EAF4FF 0%,#F7FBFF 60%,#fff 100%)!important;padding:clamp(22px,3vw,34px)!important}
+  .audit .report{border:0!important;padding:0!important;background:transparent!important;border-radius:0!important}
+  /* map section reads at this width instead of looking like a shrunken desktop */
+  #world .h2,#world h2{font-size:clamp(28px,4.4vw,38px)!important}
+  .world-map--phone,.world-map--desk{min-height:300px}
+}
