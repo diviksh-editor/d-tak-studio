@@ -1,15 +1,4 @@
 (function(){
-  /* v130: plain-class equivalents of :has(), which older Chrome ignores */
-  function tag(sel, test, cls){
-    [].slice.call(document.querySelectorAll(sel)).forEach(function(el){
-      if(el.querySelector(test)) el.classList.add(cls);
-    });
-  }
-  tag('.head', '.statement', 'has-stmt');
-  tag('section', '.audit', 'sec-audit');
-  tag('.rv', '.shot', 'has-shot');
-})();
-(function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -40,7 +29,7 @@
   document.querySelectorAll('.h1, .h2').forEach(function(h){ io.observe(h); });
 
   /* block reveals */
-  var blocks = [];   /* v131: the universal reveal block below owns every revealable element */
+  var blocks = document.querySelectorAll('.card, .stat, .res, .panel, .wcard .body, .rev, .audit, .values span, .q, .head, .report');
   blocks.forEach(function(b,n){ b.classList.add('rv'); b.style.transitionDelay = (n%4)*60 + 'ms'; io.observe(b); });
 
   /* intro: one deliberate sequence, driven by the Web Animations API.
@@ -68,8 +57,10 @@
     var lines = [].slice.call(document.querySelectorAll('.hero .h1 .ln'));
     anim(document.querySelector('.nav'), [{transform:'translateY(-18px)',opacity:0},{transform:'none',opacity:1}], {duration:600, easing:ease});
     anim(document.querySelector('.brand img'), [{transform:'scale(.82)',opacity:0},{transform:'scale(1)',opacity:1}], {duration:520, delay:40, easing:'cubic-bezier(.2,1.14,.3,1)'});
-    /* the headline words are animated by CSS at load (v130), so they are not touched here:
-       they must play on open whether or not anything scrolls, and never rest hidden */
+    [].slice.call(document.querySelectorAll('.hero .h1 .w > i')).forEach(function(i){
+      var idx = Math.max(0, lines.indexOf(i.closest('.ln')));
+      anim(i, [{transform:'translateY(112%)'},{transform:'translateY(0)'}], {duration:900, delay:120 + idx*150, easing:ease});
+    });
     anim(document.querySelector('.hero-cta'), [{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}], {duration:620, delay:660, easing:ease});
     root.classList.add('ready');
     introT0 = performance.now();
@@ -197,16 +188,10 @@
     runIntro();
   });
 
-  /* safety: never leave content hidden, even if the observer never fires.
-     Only what is on screen right now is force-revealed, so anything below the
-     fold still plays its own entrance when it is scrolled to. */
+  /* safety: never leave content hidden, even if the observer never fires */
   setTimeout(function(){
-    var h = window.innerHeight || 800;
-    document.querySelectorAll('.rv, .h1, .h2').forEach(function(e){
-      var r = e.getBoundingClientRect();
-      if(r.top < h * 0.96 && r.bottom > 0) e.classList.add('in');
-    });
-  }, 1000);
+    document.querySelectorAll('.rv, .h1, .h2').forEach(function(e){ e.classList.add('in'); });
+  }, 1600);
 
   /* counters */
   function count(el){
@@ -222,21 +207,9 @@
     requestAnimationFrame(step);
   }
   var counters=[].slice.call(document.querySelectorAll('[data-count]'));
-  /* resting state is the FINAL number: the page is correct even if the sweep never runs */
-  function finalText(el){
-    var dec=parseInt(el.dataset.dec||'0',10), v=parseFloat(el.dataset.count);
-    return (el.dataset.pre||'') + (dec? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + (el.dataset.suf||'');
-  }
-  var onScreenAtLoad=[];
-  counters.forEach(function(el){
-    var r=el.getBoundingClientRect(), h=window.innerHeight||800;
-    if(r.top < h && r.bottom > 0) onScreenAtLoad.push(el);
-    el.textContent=finalText(el);
-  });
   var cio=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
-      if(onScreenAtLoad.indexOf(e.target) >= 0){ cio.unobserve(e.target); return; }
       if(e.target.closest && e.target.closest('.scale')){ cio.unobserve(e.target); return; }
       var el=e.target, n=counters.indexOf(el);
       if(reduce){
@@ -558,15 +531,39 @@
   });
 })();
 
-  /* the whole world on both widths: all countries visible, nothing cropped */
+  /* the whole world on a phone and on a desktop: frame the six countries with margin */
   (function(){
     var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
     if(!maps.length) return;
-    var VB = '-165 -280 1470 940';
+    var keys = ['ca','us','gb','de','es','ng'];
+    function unionOf(svg){
+      var u = null;
+      keys.forEach(function(k){
+        var p = svg.querySelector('.pcty--' + k);
+        if(!p) return;
+        var b;
+        try { b = p.getBBox(); } catch(e){ return; }
+        if(!b || !b.width) return;
+        u = u ? { x1:Math.min(u.x1,b.x), y1:Math.min(u.y1,b.y),
+                  x2:Math.max(u.x2,b.x+b.width), y2:Math.max(u.y2,b.y+b.height) }
+              : { x1:b.x, y1:b.y, x2:b.x+b.width, y2:b.y+b.height };
+      });
+      return u;
+    }
     function fit(){
+      var u = null, i;
+      for(i=0;i<maps.length && !u;i++) u = unionOf(maps[i]);
+      if(!u) return;
+      var w = u.x2-u.x1, h = u.y2-u.y1;
+      if(!(w>0 && h>0)) return;
+      // 8% margin on the phone so nothing touches the 390px edges, 3% on desktop
+      var phone = window.innerWidth < 760;
+      var m = phone ? 0.08 : 0.03;
+      var vw = w*(1+m*2), vh = h*(1+m*2);
+      var vx = u.x1 - w*m, vy = u.y1 - h*m;
       maps.forEach(function(svg){
-        svg.setAttribute('viewBox', VB);
-        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        svg.setAttribute('viewBox', [vx.toFixed(1), vy.toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' '));
+        svg.setAttribute('preserveAspectRatio','xMidYMid meet');
       });
     }
     fit();
@@ -576,17 +573,12 @@
 
 
 /* --- stats numbers count up in sequence: 7+, then 120+, then 18+ --- */
-/* --- starts when the strip is on screen AND he is moving the page, so it --- */
-/* --- cannot burn off before he looks. Slow enough to see. --- */
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var scale = document.querySelector('.scale');
   if(!scale) return;
   var nums = [].slice.call(scale.querySelectorAll('.sc-n'));
   if(!nums.length) return;
-  var DUR = 1700, STAGGER = 700;
-  function finalOf(el){ return (el.dataset.pre || '') + el.dataset.count + (el.dataset.suf || ''); }
-  function zero(el){ el.textContent = (el.dataset.pre || '') + '0' + (el.dataset.suf || ''); }
   function count(el, dur){
     var target = parseFloat(el.dataset.count || '0') || 0;
     var suf = el.dataset.suf || '', pre = el.dataset.pre || '';
@@ -594,324 +586,166 @@
     (function step(t){
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
       el.textContent = pre + Math.round(target * e) + suf;
-      if(p < 1) requestAnimationFrame(step); else el.textContent = finalOf(el);
+      if(p < 1) requestAnimationFrame(step);
     })(t0);
   }
-  var timers = [], running = false;
-  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
   function run(){
-    clearTimers();
-    running = true;
-    if(reduce){ nums.forEach(function(el){ el.textContent = finalOf(el); }); running = false; return; }
-    nums.forEach(zero);
     nums.forEach(function(el, i){
-      timers.push(setTimeout(function(){ count(el, DUR); }, i * STAGGER));
+      if(reduce){ el.textContent = (el.dataset.pre || '') + el.dataset.count + (el.dataset.suf || ''); return; }
+      setTimeout(function(){ count(el, 950); }, i * 450);
     });
-    timers.push(setTimeout(function(){ running = false; }, nums.length * STAGGER + DUR + 120));
   }
-  function reset(){ if(running) return; clearTimers(); nums.forEach(zero); }
-  function inView(){
-    var r = scale.getBoundingClientRect(), h = window.innerHeight || 800;
-    return r.top < h * 0.8 && r.bottom > h * 0.15;
+  if(reduce || !('IntersectionObserver' in window)){ run(); return; }
+  var started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    // let the logo intro finish first, so the count is actually seen
+    var wait = Math.max(0, 1900 - (performance.now() - t0));
+    setTimeout(run, wait);
   }
-  if(reduce){ run(); return; }
-  var firstScroll = false;
-  function onScroll(){
-    if(!firstScroll){ firstScroll = true; if(inView() && !running) run(); return; }
-    if(inView() && !running && !timers.length) run();
-  }
-  window.addEventListener('scroll', onScroll, {passive:true});
-  window.addEventListener('touchmove', onScroll, {passive:true});
-  window.addEventListener('wheel', onScroll, {passive:true});
-  if('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(!e.isIntersecting){ reset(); return; }
-        // it is on screen: hold at zero until he actually moves the page
-        if(!running) nums.forEach(zero);
-      });
-    }, {threshold:.5});
-    io.observe(scale);
-  }
-  // if the strip is on screen when the page settles, count straight away:
-  // never leave 0+ sitting there
-  setTimeout(function(){
-    if(!running && !timers.length && inView()) run();
-  }, 1000);
-  // and as a last resort, never leave zeros on screen
-  setTimeout(function(){
-    if(!running && !timers.length && nums[0].textContent !== finalOf(nums[0]) && inView()) run();
-  }, 7000);
+  var t0 = performance.now();
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); start(); } });
+  }, {threshold:.25, rootMargin:'0px 0px -10% 0px'});
+  io.observe(scale);
+  // if the strip is already on screen when the page settles, count then
+  window.addEventListener('load', function(){ setTimeout(start, 700); });
+  setTimeout(start, 3200);
 })();
 
-/* --- map: the six countries carry their own flag colours, drawn as plain --- */
-/* --- rects clipped by each country's own outline, so nothing can bleed. --- */
+/* --- map: flag map. Each of the six countries is filled with its own flag --- */
+/* --- at true proportions. The flag is drawn inside a rect that is clipped by --- */
+/* --- a clipPath holding that country's own outline, so no pixel of any flag --- */
+/* --- can ever land on a neighbouring country or on the sea. --- */
 (function(){
   var NS = 'http://www.w3.org/2000/svg';
+  var names = { ca:'Canada', us:'United States', gb:'United Kingdom', de:'Germany', es:'Spain', ng:'Nigeria' };
   var order = ['ca','us','gb','de','es','ng'];
   var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
-  if(!maps.length) return;
-
-  function rect(x, y, w, h, c, clip){
-    var r = document.createElementNS(NS,'rect');
-    r.setAttribute('x', x.toFixed(2)); r.setAttribute('y', y.toFixed(2));
-    r.setAttribute('width', Math.max(w,0.1).toFixed(2)); r.setAttribute('height', Math.max(h,0.1).toFixed(2));
-    r.setAttribute('fill', c);
-    if(clip) r.setAttribute('clip-path', 'url(#' + clip + ')');
-    return r;
-  }
-
+  var total = 0;
   maps.forEach(function(svg, mi){
-    var defs = svg.querySelector('defs');
-    if(!defs){ defs = document.createElementNS(NS,'defs'); svg.insertBefore(defs, svg.firstChild); }
+    var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS,'defs'), svg.firstChild);
     order.forEach(function(k){
       var p = svg.querySelector('.pcty--' + k);
-      if(!p) return;
-      // Alaska belongs to the US: add its outline as a subpath so the flag covers it too
-      if(k === 'us'){
-        var dNow = p.getAttribute('d') || '';
-        if(dNow.indexOf('L-92,-168') < 0){
-          p.setAttribute('d', dNow + ' M-92,-168 L-46,-178 L-18,-158 L-30,-132 L-8,-116 L-20,-104 L-42,-122 L-70,-124 L-84,-142 Z');
-        }
-      }
+      var src = document.querySelector('svg.fl[aria-label="' + names[k] + ' flag"]');
+      if(!p || !src) return;
       p.style.setProperty('display','inline','important');
-      var b;
-      try { b = p.getBBox(); } catch(e){ return; }
+      var b = p.getBBox();
       if(!b || !b.width) return;
-      // clip = the country's own path, so every rect is cut to the outline
-      var clipId = 'cc-' + k + '-' + mi;
-      var cp = document.createElementNS(NS,'clipPath');
-      cp.setAttribute('id', clipId);
-      cp.setAttribute('clipPathUnits','userSpaceOnUse');
-      var clone = p.cloneNode(false);
-      clone.removeAttribute('style'); clone.removeAttribute('class'); clone.removeAttribute('fill');
-      cp.appendChild(clone);
-      defs.appendChild(cp);
-
-      // draw the flag on the country's main landmass, but clip it to the whole country
-      var fb = b, dd = p.getAttribute('d') || '';
-      var subs = dd.split(/(?=[Mm])/).filter(function(t){ return t.trim().length > 8; });
+      // size the flag to the country's main landmass, not to outlying islands
+      var d = p.getAttribute('d') || '';
+      var subs = d.split(/(?=[Mm])/).filter(function(t){ return t.trim().length > 8; });
       if(subs.length > 1){
         var best = null, bestArea = 0, probe = document.createElementNS(NS,'path');
         probe.setAttribute('visibility','hidden');
         p.parentNode.appendChild(probe);
         subs.forEach(function(sub){
           probe.setAttribute('d', sub);
-          var bb = probe.getBBox(), ar = bb.width * bb.height;
+          var bb = probe.getBBox();
+          var ar = bb.width * bb.height;
           if(ar > bestArea){ bestArea = ar; best = bb; }
         });
         probe.parentNode.removeChild(probe);
-        if(best && best.width > 0) fb = best;
+        if(best && best.width > 0) b = best;
       }
-      var x = fb.x, y = fb.y, w = fb.width, h = fb.height, g = document.createElementNS(NS,'g');
-      if(k === 'ca'){
-        g.appendChild(rect(x, y, w/4, h, '#D80621', clipId));
-        g.appendChild(rect(x + w/4, y, w/2, h, '#FFFFFF', clipId));
-        g.appendChild(rect(x + w*0.75, y, w/4, h, '#D80621', clipId));
-        // the maple leaf: drawn straight into map units and centred on the white
-        // band, so it cannot drift off the band or land in the sea
-        var LEAF = 'M50 2 58 18 63 14 64 26 74 20 73 32 85 27 82 40 92 38 87 50 97 48 ' +
-                   '86 61 93 70 72 74 74 86 63 82 64 92 50 86 36 92 37 82 26 86 28 74 ' +
-                   '7 70 14 61 3 48 13 50 8 40 18 38 15 27 27 32 26 20 36 26 37 14 42 18Z';
-        // leaf art spans x 3..97, y 2..92
-        var ls = (w * 0.161) / 94;
-        var lx = (x + w/2) - 50*ls;
-        var ly = (y + h/2) - 47*ls;
-        // the clip sits on an untransformed parent: a transform on the clipped
-        // element would move its clip with it
-        var clipG = document.createElementNS(NS,'g');
-        clipG.setAttribute('clip-path','url(#' + clipId + ')');
-        var wrap = document.createElementNS(NS,'g');
-        wrap.setAttribute('transform','translate(' + lx.toFixed(2) + ',' + ly.toFixed(2) + ') scale(' + ls.toFixed(5) + ')');
-        var leaf = document.createElementNS(NS,'path');
-        leaf.setAttribute('d', LEAF);
-        leaf.setAttribute('fill','#D80621');
-        wrap.appendChild(leaf);
-        clipG.appendChild(wrap);
-        g.appendChild(clipG);
-      } else if(k === 'us'){
-        g.appendChild(rect(x, y, w, h, '#FFFFFF', clipId));
-        for(var i = 0; i < 13; i += 2) g.appendChild(rect(x, y + i*h/13, w, h/13, '#B22234', clipId));
-        g.appendChild(rect(x, y, w*0.42, h*7/13, '#3C3B6E', clipId));
-        // stars: 5 rows, offset alternate rows, inside the canton
-        var cw = w*0.42, ch = h*7/13, sr = Math.max(ch*0.045, 0.18);
-        for(var row = 0; row < 5; row++){
-          var cols = (row % 2 === 0) ? 5 : 4;
-          for(var col = 0; col < cols; col++){
-            var cx = x + cw * ((col + (row % 2 === 0 ? 1 : 1.5)) / 6.2);
-            var cy = y + ch * ((row + 0.9) / 5.6);
-            var st = document.createElementNS(NS,'circle');
-            st.setAttribute('cx', cx.toFixed(2)); st.setAttribute('cy', cy.toFixed(2));
-            st.setAttribute('r', sr.toFixed(2)); st.setAttribute('fill', '#FFFFFF');
-            st.setAttribute('clip-path', 'url(#' + clipId + ')');
-            g.appendChild(st);
-          }
-        }
-        // Alaska: same flag over its own outline, so the whole US reads as one marked country
-        var akProbe = document.createElementNS(NS,'path');
-        akProbe.setAttribute('visibility','hidden');
-        p.parentNode.appendChild(akProbe);
-        var akB = null;
-        subs.forEach(function(sub){
-          akProbe.setAttribute('d', sub);
-          var bb = akProbe.getBBox();
-          if(bb.y < -140 && bb.width > 18) akB = bb;
-        });
-        akProbe.parentNode.removeChild(akProbe);
-        if(akB){
-          g.appendChild(rect(akB.x, akB.y, akB.width, akB.height, '#FFFFFF', clipId));
-          for(var ja = 0; ja < 13; ja += 2) g.appendChild(rect(akB.x, akB.y + ja*akB.height/13, akB.width, akB.height/13, '#B22234', clipId));
-          g.appendChild(rect(akB.x, akB.y, akB.width*0.42, akB.height*7/13, '#3C3B6E', clipId));
-        }
-      } else if(k === 'gb'){
-        g.appendChild(rect(x, y, w, h, '#012169', clipId));
-        var s1 = document.createElementNS(NS,'path');
-        s1.setAttribute('d','M'+x+' '+y+'L'+(x+w)+' '+(y+h)+'M'+(x+w)+' '+y+'L'+x+' '+(y+h));
-        s1.setAttribute('stroke','#FFFFFF'); s1.setAttribute('stroke-width',(h*0.22).toFixed(2)); s1.setAttribute('fill','none');
-        s1.setAttribute('clip-path','url(#' + clipId + ')');
-        g.appendChild(s1);
-        var s2 = document.createElementNS(NS,'path');
-        s2.setAttribute('d','M'+x+' '+y+'L'+(x+w)+' '+(y+h)+'M'+(x+w)+' '+y+'L'+x+' '+(y+h));
-        s2.setAttribute('stroke','#C8102E'); s2.setAttribute('stroke-width',(h*0.11).toFixed(2)); s2.setAttribute('fill','none');
-        s2.setAttribute('clip-path','url(#' + clipId + ')');
-        g.appendChild(s2);
-        g.appendChild(rect(x + w/2 - h*0.17, y, h*0.34, h, '#FFFFFF', clipId));
-        g.appendChild(rect(x, y + h/2 - h*0.17, w, h*0.34, '#FFFFFF', clipId));
-        g.appendChild(rect(x + w/2 - h*0.1, y, h*0.2, h, '#C8102E', clipId));
-        g.appendChild(rect(x, y + h/2 - h*0.1, w, h*0.2, '#C8102E', clipId));
-      } else if(k === 'de'){
-        g.appendChild(rect(x, y, w, h/3, '#000000', clipId));
-        g.appendChild(rect(x, y + h/3, w, h/3, '#DD0000', clipId));
-        g.appendChild(rect(x, y + 2*h/3, w, h/3, '#FFCE00', clipId));
-      } else if(k === 'es'){
-        g.appendChild(rect(x, y, w, h/4, '#AA151B', clipId));
-        g.appendChild(rect(x, y + h/4, w, h/2, '#F1BF00', clipId));
-        g.appendChild(rect(x, y + 3*h/4, w, h/4, '#AA151B', clipId));
-      } else if(k === 'ng'){
-        g.appendChild(rect(x, y, w/3, h, '#008751', clipId));
-        g.appendChild(rect(x + w/3, y, w/3, h, '#FFFFFF', clipId));
-        g.appendChild(rect(x + 2*w/3, y, w/3, h, '#008751', clipId));
-      }
-      p.style.setProperty('fill','#B7D3F1','important');
+      var vb = (src.getAttribute('viewBox') || '0 0 3 2').split(/[ ,]+/).map(Number);
+      var vx = vb[0]||0, vy = vb[1]||0, vw = vb[2]||3, vh = vb[3]||2;
+      // the WHOLE flag, at its own proportions, inside the country: no crop, so the
+      // maple leaf and the US canton stay at real flag scale instead of zooming up
+      var sc = Math.min(b.width/vw, b.height/vh);
+      var fw = vw*sc, fh = vh*sc;
+      var fx = b.x + (b.width - fw)/2;
+      var fy = b.y + (b.height - fh)/2;
+      var uid = k + '-' + mi;
+      // the flag, drawn once from the tile's own origin
+      var pat = document.createElementNS(NS,'pattern');
+      pat.setAttribute('id','fm-' + uid);
+      pat.setAttribute('patternUnits','userSpaceOnUse');
+      pat.setAttribute('patternContentUnits','userSpaceOnUse');
+      // the tile IS the flag box, so the flag repeats edge to edge with no gaps
+      // and nothing of it can land outside the country's own clipped outline
+      pat.setAttribute('x', fx.toFixed(2));
+      pat.setAttribute('y', fy.toFixed(2));
+      pat.setAttribute('width', Math.max(fw,1).toFixed(2));
+      pat.setAttribute('height', Math.max(fh,1).toFixed(2));
+      // a nested <svg> paints the flag inside the tile and clips it to the tile, so the
+      // flag keeps its own proportions and cannot spill past the country's outline
+      var inner = document.createElementNS(NS,'svg');
+      inner.setAttribute('x', fx.toFixed(2));
+      inner.setAttribute('y', fy.toFixed(2));
+      inner.setAttribute('width', Math.max(fw,1).toFixed(2));
+      inner.setAttribute('height', Math.max(fh,1).toFixed(2));
+      inner.setAttribute('viewBox', [vx, vy, vw, vh].join(' '));
+      inner.setAttribute('preserveAspectRatio','xMidYMid meet');
+      inner.setAttribute('overflow','hidden');
+      [].slice.call(src.childNodes).forEach(function(ch){
+        if(ch.nodeType === 1) inner.appendChild(ch.cloneNode(true));
+      });
+      pat.appendChild(inner);
+      defs.appendChild(pat);
+      // the country's own outline, as a clip
+      var clip = document.createElementNS(NS,'clipPath');
+      clip.setAttribute('id','cf-' + uid);
+      clip.setAttribute('clipPathUnits','userSpaceOnUse');
+      var cp = p.cloneNode(false);
+      cp.removeAttribute('style');
+      cp.removeAttribute('class');
+      cp.removeAttribute('fill');
+      clip.appendChild(cp);
+      defs.appendChild(clip);
+      // solid brand fill on the country itself: the outline is the fill's only edge
+      p.style.setProperty('fill','#2E7CD6','important');
       p.style.setProperty('stroke','none','important');
-      p.parentNode.insertBefore(g, p.nextSibling);
+      // clean border over the flag
       var o = p.cloneNode(false);
-      o.removeAttribute('class'); o.removeAttribute('style');
+      o.removeAttribute('class');
+      o.removeAttribute('style');
       o.setAttribute('fill','none');
       o.setAttribute('stroke','#0B4A85');
-      o.setAttribute('stroke-width','1.6');
-      o.setAttribute('stroke-opacity','.55');
+      o.setAttribute('stroke-width','2.6');
+      o.setAttribute('stroke-opacity','.7');
       o.setAttribute('stroke-linejoin','round');
       o.setAttribute('pointer-events','none');
-      p.parentNode.insertBefore(o, g.nextSibling);
+      p.parentNode.insertBefore(o, p.nextSibling);
+      total++;
     });
   });
-
-  var maps2 = maps;
-  maps2.forEach(function(svg){
+  if(!total) return;
+  maps.forEach(function(svg){
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce || !('IntersectionObserver' in window)){ svg.classList.add('live'); return; }
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.unobserve(svg); } });
-    }, {threshold:.1});
+      es.forEach(function(e){ if(e.isIntersecting){ svg.classList.add('live'); io.disconnect(); } });
+    }, {threshold:.2});
     io.observe(svg);
     setTimeout(function(){ svg.classList.add('live'); }, 2600);
   });
 })();
 
-/* --- every card reveals itself when it actually comes into view, and a --- */
-/* --- view-scoped fail-safe means nothing can stay invisible on screen. --- */
+/* --- fail-safe: the case-study cards are revealed by their own observer, and --- */
+/* --- also by a plain scroll check and a timer, so a missed trigger can never --- */
+/* --- leave the Portfolio section blank on a phone. --- */
 (function(){
-  var SEL = '.rv, .wcard, .card, .rev, .report, .stat, .q, .head, .audit, .res, .panel, .values span, .wcard .body';
-  var seen = [];
-  [].slice.call(document.querySelectorAll(SEL)).forEach(function(e){ if(seen.indexOf(e) < 0) seen.push(e); });
-  var els = seen;
-  if(!els.length) return;
-  function vh(){ return window.innerHeight || 800; }
-  function inView(el, mult){
-    var r = el.getBoundingClientRect(), h = vh();
-    return r.top < h * (mult || 1.05) && r.bottom > 0;
-  }
-  function reveal(el){
-    if(!el || el.classList.contains('in')) return;
-    el.classList.add('rv-pre');
-    void el.offsetWidth;
-    el.classList.add('rv-go');
-    setTimeout(function(){ el.classList.remove('rv-pre'); el.classList.remove('rv-go'); el.classList.add('in'); }, 1500);
-  }
+  var cards = [].slice.call(document.querySelectorAll('.wcard'));
+  if(!cards.length) return;
+  function showAll(){ cards.forEach(function(c){ c.classList.add('in'); }); }
   function check(){
-    els.forEach(function(el){
-      if(el.classList.contains('in')) return;
-      // 1.5 screens of slack: anything close to the viewport reveals now, so a
-      // missed observer can never leave a card invisible on screen
-      if(inView(el, 0.9)) reveal(el);
+    var vh = window.innerHeight || 800;
+    cards.forEach(function(c){
+      var r = c.getBoundingClientRect();
+      if(r.top < vh * 1.25 && r.bottom > -vh * 0.25) c.classList.add('in');
     });
   }
-  // stagger each card inside its own group so they arrive one after another
-  els.forEach(function(el){
-    var p = el.parentNode, i = 0, c = el;
-    while(c && c.previousElementSibling){ i++; c = c.previousElementSibling; }
-    el.style.setProperty('--i', i);
-  });
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); } });
-    }, {threshold:.15, rootMargin:'0px 0px -10% 0px'});
-    els.forEach(function(el){ io.observe(el); });
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:0, rootMargin:'400px 0px 400px 0px'});
+    cards.forEach(function(c){ io.observe(c); });
   }
   window.addEventListener('scroll', check, {passive:true});
   window.addEventListener('resize', check);
-  window.addEventListener('load', check);
-  // let the first paint show the resting state, then reveal: an on-screen card
-  // still plays its full transition instead of appearing already finished
-  requestAnimationFrame(function(){ setTimeout(check, 120); });
-  // fail-safe: only ever reveals what is on screen, so a missed trigger cannot
-  // leave a card blank, and a card still below the fold keeps its animation
-  var n = 0;
-  var t = setInterval(function(){
-    check();
-    if(++n > 40) clearInterval(t);
-  }, 700);
-})();
-
-/* --- map entrance: the map settles in and the flag row follows, only when seen --- */
-(function(){
-  var map = document.querySelector('.world-map--phone') || document.querySelector('.world-map');
-  var row = document.querySelector('.ctyline');
-  if(!map && !row) return;
-  function vh(){ return window.innerHeight || 800; }
-  function near(el){ var r = el.getBoundingClientRect(); return r.top < vh()*0.9 && r.bottom > 0; }
-  function go(){
-    if(map && !map.classList.contains('live') && near(map)) map.classList.add('live');
-    if(row && !row.classList.contains('live') && near(row)) row.classList.add('live');
-  }
-  if('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('live'); io.unobserve(e.target); } });
-    }, {threshold:.15});
-    if(map) io.observe(map);
-    if(row) io.observe(row);
-  }
-  window.addEventListener('scroll', go, {passive:true});
-  window.addEventListener('resize', go);
-  go();
-  var n = 0, t = setInterval(function(){ go(); if(++n > 40) clearInterval(t); }, 700);
-})();
-
-/* v126: fixed masked blur layer behind the transparent header */
-(function(){
-  function build(){
-    var nav=document.querySelector('.nav');
-    if(!nav||document.querySelector('.nav-blur')) return;
-    var d=document.createElement('div');
-    d.className='nav-blur'; d.setAttribute('aria-hidden','true');
-    document.body.appendChild(d);
-    function size(){ d.style.height=(nav.offsetHeight+30)+'px'; }
-    size();
-    if(window.ResizeObserver){ new ResizeObserver(size).observe(nav); }
-    window.addEventListener('resize',size);
-    window.addEventListener('orientationchange',size);
-    setTimeout(size,600); setTimeout(size,2000);
-  }
-  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',build); } else { build(); }
+  check();
+  setTimeout(showAll, 1200);
+  window.addEventListener('load', function(){ check(); setTimeout(showAll, 600); });
 })();
