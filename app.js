@@ -776,7 +776,10 @@
 /* --- every card reveals itself when it actually comes into view, and a --- */
 /* --- view-scoped fail-safe means nothing can stay invisible on screen. --- */
 (function(){
-  var els = [].slice.call(document.querySelectorAll('.wcard, .card, .rev, .report'));
+  var SEL = '.rv, .wcard, .card, .rev, .report, .stat, .q, .head, .audit, .res, .panel, .values span, .wcard .body';
+  var seen = [];
+  [].slice.call(document.querySelectorAll(SEL)).forEach(function(e){ if(seen.indexOf(e) < 0) seen.push(e); });
+  var els = seen;
   if(!els.length) return;
   function vh(){ return window.innerHeight || 800; }
   function inView(el, mult){
