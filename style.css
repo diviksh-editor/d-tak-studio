@@ -1297,7 +1297,7 @@ html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important
 .sc .tl-dot{transition:left 2600ms cubic-bezier(.25,.6,.2,1),opacity .35s ease!important}
 
 /* 26. map: the six countries drawn as outlined shapes, flag chip inside each */
-.world-map--phone .pcty{display:inline!important;fill:#B7D3F1!important;fill-opacity:1!important;
+.world-map--phone .pcty{display:inline!important;fill-opacity:1!important;
   stroke:#0B4A85!important;stroke-width:2.4!important;stroke-opacity:.55!important;
   paint-order:stroke;filter:none!important}
 .world-map--phone .pcty{opacity:0}
