@@ -708,25 +708,27 @@
         g.appendChild(rect(x, y, w/4, h, '#D80621', clipId));
         g.appendChild(rect(x + w/4, y, w/2, h, '#FFFFFF', clipId));
         g.appendChild(rect(x + w*0.75, y, w/4, h, '#D80621', clipId));
-        // the real maple leaf, taken from the site's own Canada flag artwork
-        var srcLeaf = null;
-        [].slice.call(document.querySelectorAll('svg.fl path')).forEach(function(pp){
-          var dd = pp.getAttribute('d') || '';
-          if(!srcLeaf && dd.length > 400 && /^M4\d{3}/.test(dd)) srcLeaf = pp;
-        });
-        if(srcLeaf){
-          // the clip has to sit on a parent group: a transform on the clipped
-          // element would move its clip with it
-          var wrap = document.createElementNS(NS,'g');
-          wrap.setAttribute('transform',
-            'translate(' + x.toFixed(2) + ',' + y.toFixed(2) + ') scale(' + (w/3).toFixed(5) + ') ' +
-            (srcLeaf.getAttribute('transform') || ''));
-          var leaf = document.createElementNS(NS,'path');
-          leaf.setAttribute('d', srcLeaf.getAttribute('d'));
-          leaf.setAttribute('fill','#D80621');
-          wrap.appendChild(leaf);
-          g.appendChild(wrap);
-        }
+        // the maple leaf: drawn straight into map units and centred on the white
+        // band, so it cannot drift off the band or land in the sea
+        var LEAF = 'M50 2 58 18 63 14 64 26 74 20 73 32 85 27 82 40 92 38 87 50 97 48 ' +
+                   '86 61 93 70 72 74 74 86 63 82 64 92 50 86 36 92 37 82 26 86 28 74 ' +
+                   '7 70 14 61 3 48 13 50 8 40 18 38 15 27 27 32 26 20 36 26 37 14 42 18Z';
+        // leaf art spans x 3..97, y 2..92
+        var ls = (w * 0.161) / 94;
+        var lx = (x + w/2) - 50*ls;
+        var ly = (y + h/2) - 47*ls;
+        // the clip sits on an untransformed parent: a transform on the clipped
+        // element would move its clip with it
+        var clipG = document.createElementNS(NS,'g');
+        clipG.setAttribute('clip-path','url(#' + clipId + ')');
+        var wrap = document.createElementNS(NS,'g');
+        wrap.setAttribute('transform','translate(' + lx.toFixed(2) + ',' + ly.toFixed(2) + ') scale(' + ls.toFixed(5) + ')');
+        var leaf = document.createElementNS(NS,'path');
+        leaf.setAttribute('d', LEAF);
+        leaf.setAttribute('fill','#D80621');
+        wrap.appendChild(leaf);
+        clipG.appendChild(wrap);
+        g.appendChild(clipG);
       } else if(k === 'us'){
         g.appendChild(rect(x, y, w, h, '#FFFFFF', clipId));
         for(var i = 0; i < 13; i += 2) g.appendChild(rect(x, y + i*h/13, w, h/13, '#B22234', clipId));
