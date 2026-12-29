@@ -357,6 +357,11 @@
     };
     window.addEventListener('scroll',upd,{passive:true});
     window.addEventListener('resize',upd); upd();
+    /* v150: the header must never keep its solid band at the top of the page.
+       Re-run the check once the intro has finished and once everything is loaded,
+       so a stale class from the intro cannot leave a bar over the hero. */
+    window.addEventListener('load',upd);
+    setTimeout(upd,50); setTimeout(upd,600); setTimeout(upd,1600); setTimeout(upd,3200);
   }
 
   /* ---- micro motion pass ---- */

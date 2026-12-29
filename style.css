@@ -1408,3 +1408,11 @@ html.js .wcard.imgin .shot img{transform:scale(1)}
   .cards > .card > *:last-child{margin-top:auto!important;margin-bottom:0!important}
   .cards > .card > .tags{margin-bottom:14px!important}
 }
+
+/* --- v150: no header band over the hero. At the very top the bar is fully
+   transparent so the hero's own background runs under it; the solid band only
+   comes back once the page has actually scrolled. --- */
+.nav:not(.scrolled){background:transparent!important;border-bottom:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav:not(.scrolled)::before{display:none!important;background:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
