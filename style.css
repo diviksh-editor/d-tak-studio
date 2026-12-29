@@ -1738,3 +1738,10 @@ html.js .tags.tags-in .tag:nth-child(3){animation-delay:140ms}
   backdrop-filter:none!important;
 }
 .res .bar,.panel .bar,.perf .track{background:rgba(15,23,42,.08)!important}
+
+/* v138: the hero headline plays once on load, transform-only, painted at frame one */
+html.js .hero .h1 .w>i{animation:hwIn 420ms cubic-bezier(.22,.68,.16,1) backwards!important}
+html.js .hero .h1 .ln:nth-child(1) .w>i{animation-delay:0ms}
+html.js .hero .h1 .ln:nth-child(2) .w>i{animation-delay:80ms}
+html.js .hero .h1 .ln:nth-child(3) .w>i{animation-delay:160ms}
+html.js .hero .h1 .ln:nth-child(4) .w>i{animation-delay:240ms}
