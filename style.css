@@ -1156,8 +1156,9 @@ html,body{overflow-x:hidden;max-width:100%}
 }
 
 /* 7. results images: plain and static */
-.wcard .shot,.wcard .shot img{transform:none!important;transition:none!important;clip-path:none!important;opacity:1!important}
-.wcard:hover .shot img{transform:none!important}
+.wcard .shot{transform:none!important;transition:none!important;clip-path:none!important;opacity:1!important}
+/* v141: the image is no longer frozen - it settles once, transform only */
+.wcard .shot img{clip-path:none!important;opacity:1!important}
 html.js .wcard,html.js .wcard.rv,html.js .wcard .rv,html.js .rv:has(.shot){clip-path:none!important;transform:none!important;opacity:1!important;transition:none!important}
 
 /* 8. free review block: no dead space above, even rhythm between the four blocks */
@@ -1328,3 +1329,11 @@ html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important
 
 /* --- v103: no dead band between the map legend and the next section --- */
 #world{padding-bottom:clamp(18px,2.2vw,32px)}
+
+/* --- v141: portfolio images settle once as their card comes into view.
+   Transform only - the image is fully painted at every frame, never faded. --- */
+html.js .wcard .shot img{transform:scale(1.06);transition:transform 650ms cubic-bezier(.22,.68,.16,1)}
+html.js .wcard.in .shot img{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){
+  html.js .wcard .shot img{transform:none;transition:none}
+}

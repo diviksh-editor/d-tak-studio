@@ -531,36 +531,21 @@
   });
 })();
 
-  /* the whole world on a phone and on a desktop: frame the six countries with margin */
+  /* the whole world on a phone and on a desktop.
+     v141: the old code framed only the six highlighted countries, so the frame
+     stopped at the right edge of Europe and Asia was cut off. Frame the whole
+     world silhouette instead, stopping above Antarctica to keep the height sane. */
   (function(){
     var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
     if(!maps.length) return;
-    var keys = ['ca','us','gb','de','es','ng'];
-    function unionOf(svg){
-      var u = null;
-      keys.forEach(function(k){
-        var p = svg.querySelector('.pcty--' + k);
-        if(!p) return;
-        var b;
-        try { b = p.getBBox(); } catch(e){ return; }
-        if(!b || !b.width) return;
-        u = u ? { x1:Math.min(u.x1,b.x), y1:Math.min(u.y1,b.y),
-                  x2:Math.max(u.x2,b.x+b.width), y2:Math.max(u.y2,b.y+b.height) }
-              : { x1:b.x, y1:b.y, x2:b.x+b.width, y2:b.y+b.height };
-      });
-      return u;
-    }
     function fit(){
-      var u = null, i;
-      for(i=0;i<maps.length && !u;i++) u = unionOf(maps[i]);
-      if(!u) return;
-      var w = u.x2-u.x1, h = u.y2-u.y1;
-      if(!(w>0 && h>0)) return;
-      // 8% margin on the phone so nothing touches the 390px edges, 3% on desktop
-      var phone = window.innerWidth < 760;
-      var m = phone ? 0.08 : 0.03;
-      var vw = w*(1+m*2), vh = h*(1+m*2);
-      var vx = u.x1 - w*m, vy = u.y1 - h*m;
+      var b = null;
+      try { var land = maps[0].querySelector('.landmass'); if(land) b = land.getBBox(); } catch(e){}
+      var vx = -160, vy = -265, vw = 1440, vh = 930;
+      if(b && b.width > 0){
+        vx = b.x; vy = b.y; vw = b.width;
+        vh = Math.round(b.width * (930 / 1440));
+      }
       maps.forEach(function(svg){
         svg.setAttribute('viewBox', [vx.toFixed(1), vy.toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' '));
         svg.setAttribute('preserveAspectRatio','xMidYMid meet');
@@ -570,7 +555,6 @@
     window.addEventListener('resize', fit);
     setTimeout(fit, 400);
   })();
-
 
 /* --- stats numbers count up in sequence: 7+, then 120+, then 18+ --- */
 (function(){
