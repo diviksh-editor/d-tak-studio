@@ -1332,7 +1332,7 @@ html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important
 /* --- v141: portfolio images settle once as their card comes into view.
    Transform only - the image is fully painted at every frame, never faded. --- */
 html.js .wcard .shot img{transform:scale(1.06);transition:transform 650ms cubic-bezier(.22,.68,.16,1)}
-html.js .wcard.in .shot img{transform:scale(1)}
+html.js .wcard.imgin .shot img{transform:scale(1)}
 @media (prefers-reduced-motion:reduce){
   html.js .wcard .shot img{transform:none;transition:none}
 }

@@ -556,6 +556,25 @@
     setTimeout(fit, 400);
   })();
 
+  /* v141: portfolio images settle once, when their card actually comes into view.
+     Transform only, so the photo is fully painted at every frame. */
+  (function(){
+    var cards = [].slice.call(document.querySelectorAll('.wcard'));
+    if(!cards.length) return;
+    if(!('IntersectionObserver' in window)){
+      cards.forEach(function(c){ c.classList.add('imgin'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        e.target.classList.add('imgin');
+        io.unobserve(e.target);
+      });
+    }, {threshold:0.25});
+    cards.forEach(function(c){ io.observe(c); });
+  })();
+
 /* --- stats numbers count up in sequence: 7+, then 120+, then 18+ --- */
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
