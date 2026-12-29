@@ -588,10 +588,12 @@
       ng:'<rect width="3" height="2" fill="#008751"/><rect x="1" width="1" height="2" fill="#fff"/>'
     };
     var POS = { ca:[160,60], us:[130,118], gb:[548,136], de:[604,152], es:[541,230], ng:[594,361] };
-    var R = 18, FR = 13;
+    var RD = 18, FRD = 13, RP = 32, FRP = 23;
     var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
     if(!maps.length) return;
     maps.forEach(function(svg, mi){
+      var isPhone = /world-map--phone/.test(svg.getAttribute('class') || '');
+      var R = isPhone ? RP : RD, FR = isPhone ? FRP : FRD;
       var defs = svg.querySelector('defs');
       if(!defs){ defs = document.createElementNS(NS,'defs'); svg.insertBefore(defs, svg.firstChild); }
       var g = document.createElementNS(NS,'g');
