@@ -842,7 +842,7 @@
       if(el.classList.contains('in')) return;
       // 1.5 screens of slack: anything close to the viewport reveals now, so a
       // missed observer can never leave a card invisible on screen
-      if(inView(el, 0.8)) reveal(el);
+      if(inView(el, 0.9)) reveal(el);
     });
   }
   // stagger each card inside its own group so they arrive one after another
@@ -854,7 +854,7 @@
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
       es.forEach(function(e){ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); } });
-    }, {threshold:.15, rootMargin:'0px 0px -20% 0px'});
+    }, {threshold:.15, rootMargin:'0px 0px -10% 0px'});
     els.forEach(function(el){ io.observe(el); });
   }
   window.addEventListener('scroll', check, {passive:true});
