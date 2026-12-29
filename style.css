@@ -1713,3 +1713,16 @@ html.js .tags.tags-in .tag{animation:tagIn 420ms cubic-bezier(.22,.68,.16,1) bac
 html.js .tags.tags-in .tag:nth-child(2){animation-delay:70ms}
 html.js .tags.tags-in .tag:nth-child(3){animation-delay:140ms}
 @keyframes tagIn{from{transform:translateY(9px)}to{transform:none}}
+
+/* v137: portfolio items become rounded cards like the testimonial card
+   (same radius, frosted white fill, soft shadow, inner padding); the square frame goes */
+.wcard{
+  background:rgba(255,255,255,.66)!important;
+  border:0!important;
+  border-radius:26px!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 3px 8px rgba(11,74,133,.07),0 44px 74px -46px rgba(11,74,133,.8)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.16);backdrop-filter:blur(20px) saturate(1.16);
+  padding:0!important;
+  overflow:hidden!important;
+}
+.wcard .body{padding:20px 22px 22px!important}
