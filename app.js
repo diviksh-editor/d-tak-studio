@@ -588,7 +588,7 @@
       ng:'<rect width="3" height="2" fill="#008751"/><rect x="1" width="1" height="2" fill="#fff"/>'
     };
     var POS = { ca:[160,60], us:[130,118], gb:[548,136], de:[604,152], es:[541,230], ng:[594,361] };
-    var R = 26, FR = 19;
+    var R = 18, FR = 13;
     var maps = [].slice.call(document.querySelectorAll('.world-map--phone, .world-map--desk'));
     if(!maps.length) return;
     maps.forEach(function(svg, mi){
@@ -618,8 +618,8 @@
         fl.innerHTML = ART[k];
         inner.appendChild(fl);
         var ring = document.createElementNS(NS,'circle');
-        ring.setAttribute('r',R-1.6); ring.setAttribute('fill','none');
-        ring.setAttribute('stroke','#fff'); ring.setAttribute('stroke-width','2.4');
+        ring.setAttribute('r',R-1.4); ring.setAttribute('fill','none');
+        ring.setAttribute('stroke','#fff'); ring.setAttribute('stroke-width','2.2');
         pin.appendChild(disc); pin.appendChild(inner); pin.appendChild(ring);
         g.appendChild(pin);
       });
