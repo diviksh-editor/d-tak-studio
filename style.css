@@ -1410,3 +1410,70 @@ html.js .ctyline.live .cyl:nth-child(6){transition-delay:350ms}
   box-shadow:0 2px 6px -3px rgba(11,74,133,.5);
 }
 .cyl--more{color:#5B7189!important}
+
+/* ============================================================
+   v117: ONE section spacing token, used by every boundary
+   ============================================================ */
+:root{--sec-gap:clamp(64px,6.2vw,96px)}
+.hero{padding-bottom:0!important}
+section.sec,section.sec--panel,#world,section[id],section.sec:not(.hero){
+  padding-top:var(--sec-gap)!important;
+  padding-bottom:0!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+}
+/* the first section after the hero and every later one use the same value */
+#world + section.sec,#world + section{padding-top:var(--sec-gap)!important}
+/* inner heading blocks must not add their own air on top of the token */
+.sec > .wrap > .head:first-child,
+.sec > .head:first-child,
+#world > .wrap > .head:first-child,
+.sec .head{margin-top:0!important;padding-top:0!important}
+.sec .h2:first-child,#world .h2:first-child{margin-top:0!important}
+/* footer sits on the same rhythm */
+footer{padding-top:var(--sec-gap)!important}
+
+/* ============================================================
+   v118: one spacing scale: --sec-gap between sections,
+   --card-gap between cards, both generous, everywhere
+   ============================================================ */
+:root{
+  --sec-gap:clamp(84px,8.6vw,116px);
+  --card-gap:clamp(18px,2vw,24px);
+}
+section.sec,section.sec--panel,#world,section[id]{
+  padding-top:var(--sec-gap)!important;
+  padding-bottom:0!important;
+  margin-top:0!important;margin-bottom:0!important;
+}
+.hero{padding-bottom:0!important}
+.cards,.work,.res-grid,.revs,.reviews-grid,.grid,.faq-list{
+  gap:var(--card-gap)!important;
+  row-gap:var(--card-gap)!important;
+  column-gap:var(--card-gap)!important;
+}
+.sec .head,#world .head{margin-bottom:var(--card-gap)!important}
+
+/* ============================================================
+   v119: card reveal that is unmistakable at 390px
+   52px travel + settle, 720ms, staggered, soft overshoot
+   ============================================================ */
+html.js .card,html.js .wcard,html.js .rev,html.js .report{
+  opacity:0!important;
+  transform:translateY(52px) scale(.962)!important;
+  transition:opacity 720ms cubic-bezier(.22,.9,.28,1),transform 760ms cubic-bezier(.18,1.14,.3,1)!important;
+  transition-delay:calc(var(--i,0) * 95ms)!important;
+  will-change:opacity,transform;
+}
+html.js .card.in,html.js .wcard.in,html.js .rev.in,html.js .report.in{
+  opacity:1!important;
+  transform:translateY(0) scale(1)!important;
+}
+
+/* v120: header is the page's light blue, fully opaque, no fade or blur */
+.nav,.nav.scrolled,.nav.scrolled::before{
+  background:#E2EFFE!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom:1px solid rgba(11,74,133,.12)!important;
+  box-shadow:0 8px 22px -22px rgba(11,74,133,.45)!important;
+}
