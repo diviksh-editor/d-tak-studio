@@ -316,7 +316,7 @@ html.js.ready .hero .ln:nth-child(3)>span{transition-delay:320ms}
 .hero-visual img{box-shadow:0 30px 60px -30px rgba(17,24,39,.35),0 0 0 1px rgba(255,255,255,.5)}
 /* services: their four groups as full-width hairline rows, not a 2x2 card block */
 .cards{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
-.card{display:grid;grid-template-columns:56px 1fr;grid-auto-flow:row;column-gap:22px;align-items:start;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:clamp(28px,3.4vw,44px) 4px clamp(28px,3.4vw,44px) 0;box-shadow:none!important;transform:none!important}
+.card{display:grid;grid-template-columns:56px 1fr;grid-auto-flow:row;column-gap:22px;align-items:start;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:clamp(28px,3.4vw,44px) 4px clamp(28px,3.4vw,44px) 0;box-shadow:none!important}
 .card-ico{grid-row:1 / span 6;width:44px;height:44px;margin:6px 0 0;background:transparent;border:1px solid var(--line);color:#0B4A85}
 .card:hover .card-ico{background:var(--accent-soft);border-color:transparent;transition:background var(--t-base) var(--ease-out),border-color var(--t-base) var(--ease-out)}
 .card h3{margin-bottom:10px}
@@ -348,7 +348,7 @@ html.js.ready .hero .ln:nth-child(3)>span{transition-delay:320ms}
 
 /* portfolio: alternating full-width case rows */
 .work{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
-.wcard{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(18px,3vw,44px);align-items:center;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible;padding:clamp(32px,4.4vw,60px) 0;box-shadow:none!important;transform:none!important}
+.wcard{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(18px,3vw,44px);align-items:center;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible;padding:clamp(32px,4.4vw,60px) 0;box-shadow:none!important}
 .wcard:nth-child(even){grid-template-columns:1fr 1.08fr}
 .wcard:nth-child(even) .shot{order:2}
 .wcard .shot{aspect-ratio:16/10;border-radius:16px}
@@ -645,7 +645,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* --- the statement under the stats, set as display type --- */
 .statement{font:400 clamp(28px,4.4vw,62px)/1.03 'Fredoka One',Inter,sans-serif;letter-spacing:-.028em;max-width:24ch;padding-bottom:.04em}
 .statement .st-l{display:block}
-.head:has(.statement){margin-bottom:clamp(30px,3.6vw,52px)}
+.head.has-stmt{margin-bottom:clamp(30px,3.6vw,52px)}
 
 /* --- services: raised blocks, not flat rows --- */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);border-top:0}
@@ -1158,10 +1158,10 @@ html,body{overflow-x:hidden;max-width:100%}
 /* 7. results images: plain and static */
 .wcard .shot,.wcard .shot img{transform:none!important;transition:none!important;clip-path:none!important;opacity:1!important}
 .wcard:hover .shot img{transform:none!important}
-html.js .wcard,html.js .wcard.rv,html.js .wcard .rv,html.js .rv:has(.shot){clip-path:none!important;transform:none!important;opacity:1!important;transition:none!important}
+html.js .wcard,html.js .wcard.rv,html.js .wcard .rv,html.js .rv.has-shot{clip-path:none!important;transform:none!important;opacity:1!important;transition:none!important}
 
 /* 8. free review block: no dead space above, even rhythm between the four blocks */
-section:has(.audit){padding-top:clamp(30px,7vw,58px)!important}
+section.sec-audit{padding-top:clamp(30px,7vw,58px)!important}
 .audit .check{margin:clamp(18px,3.4vw,26px) 0 0!important}
 .audit .hero-cta{margin-top:clamp(18px,3.4vw,26px)!important;padding-top:0!important}
 .audit .report{margin-top:clamp(18px,3.4vw,26px)!important}
@@ -1188,7 +1188,7 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 
 /* 11. free review: heading closer to the card above on phone */
 @media(max-width:760px){
-  section:has(.audit){padding-top:0!important}
+  section.sec-audit{padding-top:0!important}
   .audit{padding-top:14px!important}
   .audit .h2{margin-top:0!important}
 }
@@ -1200,7 +1200,7 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 
 /* 13. free review: a little clearance under the sticky header on phone */
 @media(max-width:760px){
-  section:has(.audit){padding-top:20px!important}
+  section.sec-audit{padding-top:20px!important}
   .audit{padding-top:16px!important}
 }
 
@@ -1225,7 +1225,7 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 
 /* free review: heading up, every gap below it wider */
 @media(max-width:760px){
-  section:has(.audit){padding-top:6px!important}
+  section.sec-audit{padding-top:6px!important}
   .audit{padding-top:8px!important}
   .audit .h2{margin-top:0!important}
   .audit .check{margin:clamp(34px,9vw,42px) 0 0!important;gap:15px!important}
@@ -1454,21 +1454,98 @@ section.sec,section.sec--panel,#world,section[id]{
 }
 .sec .head,#world .head{margin-bottom:var(--card-gap)!important}
 
+/* v119 card reveal block removed in v130: it held a hidden !important resting state,
+   which no animation can override. The card now animates from rvIn keyframes. */
+
+html.js .wcard .shot img,html.js .card .shot img{
+  transform:scale(1.10);
+  transition:transform 1200ms cubic-bezier(.16,.84,.24,1)!important;
+}
+html.js .wcard.in .shot img,html.js .card.in .shot img{transform:scale(1)!important}
+
+/* 5. map: even flag grid, dead gap closed, entrance animation */
+#world{padding-bottom:clamp(6px,.8vw,10px)!important}
+#world + section.sec{padding-top:clamp(26px,3.4vw,44px)!important}
+.ctyline{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px 10px!important;align-items:center!important;justify-items:start!important;
+  max-width:340px;margin-left:auto!important;margin-right:auto!important}
+.cyl{display:flex!important;align-items:center!important;gap:9px!important;white-space:nowrap!important}
+@media(min-width:760px){
+  .ctyline{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:520px}
+}
+html.js .world-map .pcty{opacity:0}
+html.js .world-map.live .pcty{animation:pctyin .95s cubic-bezier(.2,1.14,.3,1) forwards}
+html.js .world-map.live .pcty--ca{animation-delay:.05s}
+html.js .world-map.live .pcty--us{animation-delay:.20s}
+html.js .world-map.live .pcty--gb{animation-delay:.35s}
+html.js .world-map.live .pcty--de{animation-delay:.50s}
+html.js .world-map.live .pcty--es{animation-delay:.65s}
+html.js .world-map.live .pcty--ng{animation-delay:.80s}
+html.js .ctyline .cyl{opacity:0;transform:translateY(10px)}
+html.js .ctyline.live .cyl{opacity:1;transform:none;
+  transition:opacity 520ms ease-out,transform 560ms cubic-bezier(.2,.9,.3,1)}
+html.js .ctyline.live .cyl:nth-child(1){transition-delay:0ms}
+html.js .ctyline.live .cyl:nth-child(2){transition-delay:70ms}
+html.js .ctyline.live .cyl:nth-child(3){transition-delay:140ms}
+html.js .ctyline.live .cyl:nth-child(4){transition-delay:210ms}
+html.js .ctyline.live .cyl:nth-child(5){transition-delay:280ms}
+html.js .ctyline.live .cyl:nth-child(6){transition-delay:350ms}
+
+/* 6. the +12 tile: same shape as a flag chip, so the row reads 6 + 12 = 18 */
+.cyl--more .cyl-f--more{
+  display:grid!important;place-items:center!important;
+  width:22px;height:15px;border-radius:3px;
+  background:#0B4A85;color:#fff;
+  font:700 8.5px/1 Inter,sans-serif;letter-spacing:.02em;
+  box-shadow:0 2px 6px -3px rgba(11,74,133,.5);
+}
+.cyl--more{color:#5B7189!important}
+
 /* ============================================================
-   v119: card reveal that is unmistakable at 390px
-   52px travel + settle, 720ms, staggered, soft overshoot
+   v117: ONE section spacing token, used by every boundary
    ============================================================ */
-html.js .card,html.js .wcard,html.js .rev,html.js .report{
-  opacity:0!important;
-  transform:translateY(52px) scale(.962)!important;
-  transition:opacity 720ms cubic-bezier(.22,.9,.28,1),transform 760ms cubic-bezier(.18,1.14,.3,1)!important;
-  transition-delay:calc(var(--i,0) * 95ms)!important;
-  will-change:opacity,transform;
+:root{--sec-gap:clamp(64px,6.2vw,96px)}
+.hero{padding-bottom:0!important}
+section.sec,section.sec--panel,#world,section[id],section.sec:not(.hero){
+  padding-top:var(--sec-gap)!important;
+  padding-bottom:0!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
 }
-html.js .card.in,html.js .wcard.in,html.js .rev.in,html.js .report.in{
-  opacity:1!important;
-  transform:translateY(0) scale(1)!important;
+/* the first section after the hero and every later one use the same value */
+#world + section.sec,#world + section{padding-top:var(--sec-gap)!important}
+/* inner heading blocks must not add their own air on top of the token */
+.sec > .wrap > .head:first-child,
+.sec > .head:first-child,
+#world > .wrap > .head:first-child,
+.sec .head{margin-top:0!important;padding-top:0!important}
+.sec .h2:first-child,#world .h2:first-child{margin-top:0!important}
+/* footer sits on the same rhythm */
+footer{padding-top:var(--sec-gap)!important}
+
+/* ============================================================
+   v118: one spacing scale: --sec-gap between sections,
+   --card-gap between cards, both generous, everywhere
+   ============================================================ */
+:root{
+  --sec-gap:clamp(84px,8.6vw,116px);
+  --card-gap:clamp(18px,2vw,24px);
 }
+section.sec,section.sec--panel,#world,section[id]{
+  padding-top:var(--sec-gap)!important;
+  padding-bottom:0!important;
+  margin-top:0!important;margin-bottom:0!important;
+}
+.hero{padding-bottom:0!important}
+.cards,.work,.res-grid,.revs,.reviews-grid,.grid,.faq-list{
+  gap:var(--card-gap)!important;
+  row-gap:var(--card-gap)!important;
+  column-gap:var(--card-gap)!important;
+}
+.sec .head,#world .head{margin-bottom:var(--card-gap)!important}
+
+/* v119 block removed in v130: it held a hidden !important resting state that no animation can override */
+
 
 /* v120: header is the page's light blue, fully opaque, no fade or blur */
 .nav,.nav.scrolled,.nav.scrolled::before{
@@ -1519,10 +1596,10 @@ html.js .q,html.js .q.in,
 html.js .report,html.js .report.in,
 html.js .values span,html.js .values span.in,
 html.js .wcard .body,html.js .wcard .body.in{
-  opacity:1!important;
-  clip-path:none!important;
-  visibility:visible!important;
-  transform:none!important;
+  opacity:1;
+  clip-path:none;
+  visibility:visible;
+  transform:none;
 }
 html.js .rv.in,
 html.js .card.in,
@@ -1535,7 +1612,7 @@ html.js .q.in,
 html.js .report.in,
 html.js .values span.in,
 html.js .wcard .body.in{
-  animation:rvIn 780ms cubic-bezier(.22,.68,.16,1) backwards;
+  animation:rvIn 700ms cubic-bezier(.22,.68,.16,1) backwards!important;
   animation-delay:calc(var(--i,0) * 70ms);
 }
 @keyframes rvIn{
@@ -1553,17 +1630,65 @@ html.js .wcard .body.in{
 
 /* v129b: the portfolio card and its image animate in from their own first keyframe */
 html.js .wcard,html.js .wcard.in,html.js .wcard:not(.in){
-  opacity:1!important;clip-path:none!important;visibility:visible!important;transform:none!important;
+  opacity:1;clip-path:none;visibility:visible;transform:none;
 }
 html.js .wcard.in{
-  animation:rvIn 820ms cubic-bezier(.22,.68,.16,1) backwards;
+  animation:rvIn 700ms cubic-bezier(.22,.68,.16,1) backwards!important;
   animation-delay:calc(var(--i,0) * 70ms);
 }
 html.js .wcard.in .shot{
-  animation:shotIn 900ms cubic-bezier(.22,.68,.16,1) backwards;
+  animation:shotIn 900ms cubic-bezier(.22,.68,.16,1) backwards!important;
   animation-delay:calc(var(--i,0) * 70ms + 60ms);
 }
 @keyframes shotIn{
   from{opacity:.55;transform:scale(1.07)}
   to{opacity:1;transform:scale(1)}
+}
+
+/* v130: the headline plays once, at load, from CSS. Words rest fully visible. */
+.w>i{opacity:1;transform:none}
+html.js .hero .h1 .w>i{
+  animation:hwIn 420ms cubic-bezier(.22,.68,.16,1) backwards!important;
+}
+html.js .hero .h1 .ln:nth-child(1) .w>i{animation-delay:0ms}
+html.js .hero .h1 .ln:nth-child(2) .w>i{animation-delay:80ms}
+html.js .hero .h1 .ln:nth-child(3) .w>i{animation-delay:160ms}
+html.js .hero .h1 .ln:nth-child(4) .w>i{animation-delay:240ms}
+html.js .h2.in .w>i{animation:hwIn 380ms cubic-bezier(.22,.68,.16,1) backwards!important}
+html.js .h2.in .w:nth-child(2n) i{animation-delay:45ms}
+html.js .h2.in .w:nth-child(3n) i{animation-delay:90ms}
+@keyframes hwIn{
+  from{opacity:.25;transform:translateY(.5em)}
+  to{opacity:1;transform:none}
+}
+
+/* v130b: the card moves as one block; its text follows with a small, late rise */
+html.js .card.in > *,html.js .wcard.in > .body,html.js .panel.in > *,html.js .res.in > *{
+  animation:cardText 360ms ease-out 640ms backwards!important;
+}
+@keyframes cardText{
+  from{opacity:.35;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+
+/* v130c: rest state wins on specificity too (older .card.rv / .wcard.rv rules were stronger) */
+html.js .rv.rv,html.js .card.card,html.js .wcard.wcard,html.js .stat.stat,html.js .res.res,
+html.js .panel.panel,html.js .audit.audit,html.js .head.head,html.js .q.q,html.js .report.report,
+html.js .values.values span,html.js .wcard.wcard .body{
+  opacity:1;transform:none;clip-path:none;visibility:visible;
+}
+
+/* v131: the compatible reveal - two classes and a plain transition.
+   Rest state is visible; the motion is a transition between two classes.
+   !important is needed because older rules pin transform/opacity with !important. */
+html.js .rv-pre.rv-pre.rv-pre{
+  opacity:.45!important;
+  transform:translateY(84px) scale(.945)!important;
+  transition:none!important;
+}
+html.js .rv-pre.rv-pre.rv-go.rv-go{
+  opacity:1!important;
+  transform:none!important;
+  transition:transform 700ms cubic-bezier(.22,.68,.16,1),opacity 700ms cubic-bezier(.22,.68,.16,1)!important;
+  transition-delay:calc(var(--i,0) * 70ms)!important;
 }
