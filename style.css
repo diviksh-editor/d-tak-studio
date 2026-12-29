@@ -1171,8 +1171,7 @@ section:has(.audit){padding-top:clamp(30px,7vw,58px)!important}
 }
 
 /* 9. results images: a quiet fade only — no scale, no slide, no parallax, no wipe */
-.wcard .shot,.wcard .shot img{transform:none!important;clip-path:none!important;transition:none!important;animation:none!important}
-.wcard:hover .shot img{transform:none!important}
+.wcard .shot{transform:none!important;clip-path:none!important;transition:none!important;animation:none!important}
 html.js .wcard{clip-path:none!important;transform:none!important;animation:none!important;
   transition:opacity 620ms ease-out!important;will-change:auto!important}
 html.js .wcard:not(.in){opacity:0}
@@ -1262,7 +1261,7 @@ html.js .scale:not(.live) .sc-flags .fl{opacity:1!important;transform:none!impor
 html.js .wcard{opacity:0;transform:translateY(28px) scale(.96);transform-origin:50% 60%;clip-path:none!important;
   transition:opacity 620ms ease-out,transform 680ms cubic-bezier(.22,.68,.16,1)!important}
 html.js .wcard.in{opacity:1;transform:translateY(0) scale(1)}
-.wcard .shot,.wcard .shot img{transform:none!important;clip-path:none!important;transition:none!important}
+.wcard .shot{transform:none!important;clip-path:none!important;transition:none!important}
 
 /* 20. map: small rounded flag chips inside each country, streaming in */
 .world-map--phone .mflag{opacity:0;transform:scale(.35);transform-box:fill-box;transform-origin:center;
