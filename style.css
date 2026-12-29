@@ -1702,7 +1702,7 @@ html.js .rev.rv.in{opacity:1!important}
 html.js .rv,html.js .rv.in{transition:none!important}
 html.js .rv.in,html.js .card.in,html.js .wcard.in,html.js .stat.in,html.js .res.in,
 html.js .panel.in,html.js .audit.in,html.js .head.in,html.js .q.in,html.js .report.in,
-html.js .values span.in,html.js .mv.in,html.js .hero .h1 .w>i,html.js .h2.in .w>i,
+html.js .values span.in,html.js .mv.in,html.js .h2.in .w>i,
 html.js .wcard.in .shot,html.js .card.in > *,html.js .wcard.in > .body,
 html.js .panel.in > *,html.js .res.in > *,html.js .rv-pre.rv-pre.rv-go.rv-go{
   animation:none!important;
@@ -1713,15 +1713,3 @@ html.js .tags.tags-in .tag{animation:tagIn 420ms cubic-bezier(.22,.68,.16,1) bac
 html.js .tags.tags-in .tag:nth-child(2){animation-delay:70ms}
 html.js .tags.tags-in .tag:nth-child(3){animation-delay:140ms}
 @keyframes tagIn{from{transform:translateY(9px)}to{transform:none}}
-
-/* v137: no card boxes in the results block - funnel, traffic sources and performance
-   sit directly on the page background, labels, bars and values unchanged */
-.res,.panel,.perf{
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-.res .bar,.panel .bar,.perf .track{background:rgba(15,23,42,.08)!important}
