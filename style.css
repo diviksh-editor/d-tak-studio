@@ -1691,3 +1691,9 @@ html.js .rv-pre.rv-pre.rv-go.rv-go{
   transition:transform 700ms cubic-bezier(.22,.68,.16,1)!important;
   transition-delay:calc(var(--i,0) * 70ms)!important;
 }
+
+/* v133: the .mv motion blocks rest visible; entry motion is transform-only */
+html.js .mv,html.js .rev.rv{opacity:1!important;transform:none}
+html.js .mv.in{animation:mvIn 620ms cubic-bezier(.22,.68,.16,1) backwards!important}
+@keyframes mvIn{from{transform:translateY(28px)}to{transform:none}}
+html.js .rev.rv.in{opacity:1!important}
