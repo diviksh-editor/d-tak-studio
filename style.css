@@ -1336,3 +1336,17 @@ html.js .wcard.imgin .shot img{transform:scale(1)}
 @media (prefers-reduced-motion:reduce){
   html.js .wcard .shot img{transform:none;transition:none}
 }
+
+/* --- v142: the country pins lift off the map with a soft shadow --- */
+.fpins{filter:drop-shadow(0 2px 3px rgba(11,74,133,.35))}
+
+/* --- v143: the hero block is sized to the viewport, so on a tall narrow window
+   (a phone in desktop mode) it opened a huge empty gap above and below the
+   headline. Cap it so the block can never be taller than the content needs. --- */
+@media (min-width:901px){
+  .hero-first{min-height:min(calc(100svh - 168px),760px)}
+}
+@media (max-width:900px) and (min-height:880px){
+  .hero-first{min-height:min(calc(100svh - 104px),700px)!important}
+  .hero-type{min-height:min(calc(100svh - 108px),700px)}
+}
