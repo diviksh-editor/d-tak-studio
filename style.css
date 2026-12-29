@@ -1616,8 +1616,8 @@ html.js .wcard .body.in{
   animation-delay:calc(var(--i,0) * 70ms);
 }
 @keyframes rvIn{
-  from{opacity:.45;transform:translateY(84px) scale(.945)}
-  to{opacity:1;transform:none}
+  from{transform:translateY(84px) scale(.945)}
+  to{transform:none}
 }
 /* soft diffuse card shadow: no dark edge, no dark corner */
 .card,.wcard,.panel,.report{
@@ -1641,8 +1641,8 @@ html.js .wcard.in .shot{
   animation-delay:calc(var(--i,0) * 70ms + 60ms);
 }
 @keyframes shotIn{
-  from{opacity:.55;transform:scale(1.07)}
-  to{opacity:1;transform:scale(1)}
+  from{transform:scale(1.07)}
+  to{transform:scale(1)}
 }
 
 /* v130: the headline plays once, at load, from CSS. Words rest fully visible. */
@@ -1658,8 +1658,8 @@ html.js .h2.in .w>i{animation:hwIn 380ms cubic-bezier(.22,.68,.16,1) backwards!i
 html.js .h2.in .w:nth-child(2n) i{animation-delay:45ms}
 html.js .h2.in .w:nth-child(3n) i{animation-delay:90ms}
 @keyframes hwIn{
-  from{opacity:.25;transform:translateY(.5em)}
-  to{opacity:1;transform:none}
+  from{transform:translateY(.5em)}
+  to{transform:none}
 }
 
 /* v130b: the card moves as one block; its text follows with a small, late rise */
@@ -1667,8 +1667,8 @@ html.js .card.in > *,html.js .wcard.in > .body,html.js .panel.in > *,html.js .re
   animation:cardText 360ms ease-out 640ms backwards!important;
 }
 @keyframes cardText{
-  from{opacity:.35;transform:translateY(10px)}
-  to{opacity:1;transform:none}
+  from{transform:translateY(10px)}
+  to{transform:none}
 }
 
 /* v130c: rest state wins on specificity too (older .card.rv / .wcard.rv rules were stronger) */
@@ -1678,17 +1678,16 @@ html.js .values.values span,html.js .wcard.wcard .body{
   opacity:1;transform:none;clip-path:none;visibility:visible;
 }
 
-/* v131: the compatible reveal - two classes and a plain transition.
-   Rest state is visible; the motion is a transition between two classes.
-   !important is needed because older rules pin transform/opacity with !important. */
+/* v131b: transform-only reveal. Nothing on the page is ever translucent:
+   the card slides 84px and scales to 1 while staying fully opaque. */
 html.js .rv-pre.rv-pre.rv-pre{
-  opacity:.45!important;
+  opacity:1!important;
   transform:translateY(84px) scale(.945)!important;
   transition:none!important;
 }
 html.js .rv-pre.rv-pre.rv-go.rv-go{
   opacity:1!important;
   transform:none!important;
-  transition:transform 700ms cubic-bezier(.22,.68,.16,1),opacity 700ms cubic-bezier(.22,.68,.16,1)!important;
+  transition:transform 700ms cubic-bezier(.22,.68,.16,1)!important;
   transition-delay:calc(var(--i,0) * 70ms)!important;
 }
