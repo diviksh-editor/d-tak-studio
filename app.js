@@ -680,14 +680,25 @@
         g.appendChild(rect(x, y, w/4, h, '#D80621', clipId));
         g.appendChild(rect(x + w/4, y, w/2, h, '#FFFFFF', clipId));
         g.appendChild(rect(x + w*0.75, y, w/4, h, '#D80621', clipId));
-        // leaf: a simple 11-point maple silhouette, centred
-        var lw = Math.min(w*0.46, h*0.78), lh = lw, lx = x + (w-lw)/2, ly = y + (h-lh)/2;
-        var pts = [[50,4],[56,22],[66,15],[63,30],[76,24],[71,38],[84,37],[76,50],[88,58],[72,58],[74,70],[59,64],[57,74],[52,68],[50,94],[48,68],[43,74],[41,64],[26,70],[28,58],[12,58],[24,50],[16,37],[29,38],[24,24],[37,30],[34,15],[44,22]];
-        var d = pts.map(function(q,i){ return (i?'L':'M') + (lx+q[0]/100*lw).toFixed(2) + ' ' + (ly+q[1]/100*lh).toFixed(2); }).join(' ') + ' Z';
-        var leaf = document.createElementNS(NS,'path');
-        leaf.setAttribute('d', d); leaf.setAttribute('fill','#D80621');
-        leaf.setAttribute('clip-path','url(#' + clipId + ')');
-        g.appendChild(leaf);
+        // the real maple leaf, taken from the site's own Canada flag artwork
+        var srcLeaf = null;
+        [].slice.call(document.querySelectorAll('svg.fl path')).forEach(function(pp){
+          var dd = pp.getAttribute('d') || '';
+          if(!srcLeaf && dd.length > 400 && /^M4\d{3}/.test(dd)) srcLeaf = pp;
+        });
+        if(srcLeaf){
+          // the clip has to sit on a parent group: a transform on the clipped
+          // element would move its clip with it
+          var wrap = document.createElementNS(NS,'g');
+          wrap.setAttribute('transform',
+            'translate(' + x.toFixed(2) + ',' + y.toFixed(2) + ') scale(' + (w/3).toFixed(5) + ') ' +
+            (srcLeaf.getAttribute('transform') || ''));
+          var leaf = document.createElementNS(NS,'path');
+          leaf.setAttribute('d', srcLeaf.getAttribute('d'));
+          leaf.setAttribute('fill','#D80621');
+          wrap.appendChild(leaf);
+          g.appendChild(wrap);
+        }
       } else if(k === 'us'){
         g.appendChild(rect(x, y, w, h, '#FFFFFF', clipId));
         for(var i = 0; i < 13; i += 2) g.appendChild(rect(x, y + i*h/13, w, h/13, '#B22234', clipId));
