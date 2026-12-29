@@ -1,4 +1,15 @@
 (function(){
+  /* v130: plain-class equivalents of :has(), which older Chrome ignores */
+  function tag(sel, test, cls){
+    [].slice.call(document.querySelectorAll(sel)).forEach(function(el){
+      if(el.querySelector(test)) el.classList.add(cls);
+    });
+  }
+  tag('.head', '.statement', 'has-stmt');
+  tag('section', '.audit', 'sec-audit');
+  tag('.rv', '.shot', 'has-shot');
+})();
+(function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -29,7 +40,7 @@
   document.querySelectorAll('.h1, .h2').forEach(function(h){ io.observe(h); });
 
   /* block reveals */
-  var blocks = document.querySelectorAll('.card, .stat, .res, .panel, .wcard .body, .rev, .audit, .values span, .q, .head, .report');
+  var blocks = [];   /* v131: the universal reveal block below owns every revealable element */
   blocks.forEach(function(b,n){ b.classList.add('rv'); b.style.transitionDelay = (n%4)*60 + 'ms'; io.observe(b); });
 
   /* intro: one deliberate sequence, driven by the Web Animations API.
@@ -57,10 +68,8 @@
     var lines = [].slice.call(document.querySelectorAll('.hero .h1 .ln'));
     anim(document.querySelector('.nav'), [{transform:'translateY(-18px)',opacity:0},{transform:'none',opacity:1}], {duration:600, easing:ease});
     anim(document.querySelector('.brand img'), [{transform:'scale(.82)',opacity:0},{transform:'scale(1)',opacity:1}], {duration:520, delay:40, easing:'cubic-bezier(.2,1.14,.3,1)'});
-    [].slice.call(document.querySelectorAll('.hero .h1 .w > i')).forEach(function(i){
-      var idx = Math.max(0, lines.indexOf(i.closest('.ln')));
-      anim(i, [{transform:'translateY(112%)'},{transform:'translateY(0)'}], {duration:900, delay:120 + idx*150, easing:ease});
-    });
+    /* the headline words are animated by CSS at load (v130), so they are not touched here:
+       they must play on open whether or not anything scrolls, and never rest hidden */
     anim(document.querySelector('.hero-cta'), [{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}], {duration:620, delay:660, easing:ease});
     root.classList.add('ready');
     introT0 = performance.now();
@@ -821,13 +830,19 @@
     var r = el.getBoundingClientRect(), h = vh();
     return r.top < h * (mult || 1.05) && r.bottom > 0;
   }
-  function reveal(el){ if(el) el.classList.add('in'); }
+  function reveal(el){
+    if(!el || el.classList.contains('in')) return;
+    el.classList.add('rv-pre');
+    void el.offsetWidth;
+    el.classList.add('rv-go');
+    setTimeout(function(){ el.classList.remove('rv-pre'); el.classList.remove('rv-go'); el.classList.add('in'); }, 1500);
+  }
   function check(){
     els.forEach(function(el){
       if(el.classList.contains('in')) return;
       // 1.5 screens of slack: anything close to the viewport reveals now, so a
       // missed observer can never leave a card invisible on screen
-      if(inView(el, 1.5)) reveal(el);
+      if(inView(el, 0.8)) reveal(el);
     });
   }
   // stagger each card inside its own group so they arrive one after another
@@ -839,7 +854,7 @@
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
       es.forEach(function(e){ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); } });
-    }, {threshold:.08, rootMargin:'0px 0px -2% 0px'});
+    }, {threshold:.15, rootMargin:'0px 0px -20% 0px'});
     els.forEach(function(el){ io.observe(el); });
   }
   window.addEventListener('scroll', check, {passive:true});
