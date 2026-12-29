@@ -213,9 +213,21 @@
     requestAnimationFrame(step);
   }
   var counters=[].slice.call(document.querySelectorAll('[data-count]'));
+  /* resting state is the FINAL number: the page is correct even if the sweep never runs */
+  function finalText(el){
+    var dec=parseInt(el.dataset.dec||'0',10), v=parseFloat(el.dataset.count);
+    return (el.dataset.pre||'') + (dec? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + (el.dataset.suf||'');
+  }
+  var onScreenAtLoad=[];
+  counters.forEach(function(el){
+    var r=el.getBoundingClientRect(), h=window.innerHeight||800;
+    if(r.top < h && r.bottom > 0) onScreenAtLoad.push(el);
+    el.textContent=finalText(el);
+  });
   var cio=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting) return;
+      if(onScreenAtLoad.indexOf(e.target) >= 0){ cio.unobserve(e.target); return; }
       if(e.target.closest && e.target.closest('.scale')){ cio.unobserve(e.target); return; }
       var el=e.target, n=counters.indexOf(el);
       if(reduce){
@@ -646,6 +658,13 @@
     order.forEach(function(k){
       var p = svg.querySelector('.pcty--' + k);
       if(!p) return;
+      // Alaska belongs to the US: add its outline as a subpath so the flag covers it too
+      if(k === 'us'){
+        var dNow = p.getAttribute('d') || '';
+        if(dNow.indexOf('L-92,-168') < 0){
+          p.setAttribute('d', dNow + ' M-92,-168 L-46,-178 L-18,-158 L-30,-132 L-8,-116 L-20,-104 L-42,-122 L-70,-124 L-84,-142 Z');
+        }
+      }
       p.style.setProperty('display','inline','important');
       var b;
       try { b = p.getBBox(); } catch(e){ return; }
@@ -716,6 +735,22 @@
             st.setAttribute('clip-path', 'url(#' + clipId + ')');
             g.appendChild(st);
           }
+        }
+        // Alaska: same flag over its own outline, so the whole US reads as one marked country
+        var akProbe = document.createElementNS(NS,'path');
+        akProbe.setAttribute('visibility','hidden');
+        p.parentNode.appendChild(akProbe);
+        var akB = null;
+        subs.forEach(function(sub){
+          akProbe.setAttribute('d', sub);
+          var bb = akProbe.getBBox();
+          if(bb.y < -140 && bb.width > 18) akB = bb;
+        });
+        akProbe.parentNode.removeChild(akProbe);
+        if(akB){
+          g.appendChild(rect(akB.x, akB.y, akB.width, akB.height, '#FFFFFF', clipId));
+          for(var ja = 0; ja < 13; ja += 2) g.appendChild(rect(akB.x, akB.y + ja*akB.height/13, akB.width, akB.height/13, '#B22234', clipId));
+          g.appendChild(rect(akB.x, akB.y, akB.width*0.42, akB.height*7/13, '#3C3B6E', clipId));
         }
       } else if(k === 'gb'){
         g.appendChild(rect(x, y, w, h, '#012169', clipId));
@@ -820,10 +855,6 @@
     check();
     if(++n > 40) clearInterval(t);
   }, 700);
-  // hard backstop: after a few seconds nothing on the page may still be hidden,
-  // whether or not it has been scrolled to. Visible with no animation beats blank.
-  setTimeout(function(){ els.forEach(reveal); }, 4000);
-  setTimeout(function(){ els.forEach(reveal); }, 9000);
 })();
 
 /* --- map entrance: the map settles in and the flag row follows, only when seen --- */
