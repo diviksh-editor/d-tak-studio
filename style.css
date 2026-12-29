@@ -1477,3 +1477,13 @@ html.js .card.in,html.js .wcard.in,html.js .rev.in,html.js .report.in{
   border-bottom:1px solid rgba(11,74,133,.12)!important;
   box-shadow:0 8px 22px -22px rgba(11,74,133,.45)!important;
 }
+
+/* v123: the years line is measured: a tick at every year, 2019 to 2026 */
+.tl-track{position:relative}
+.tl-track::after{
+  content:"";position:absolute;left:0;right:0;top:-4px;height:9px;
+  background-image:repeating-linear-gradient(to right,
+    rgba(11,74,133,.42) 0 1px, transparent 1px calc(100% / 7));
+  background-repeat:repeat-x;
+  pointer-events:none;
+}
