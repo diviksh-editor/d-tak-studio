@@ -1328,3 +1328,85 @@ html.js .wcard.in{opacity:1!important;transform:translateY(0) scale(1)!important
 
 /* --- v103: no dead band between the map legend and the next section --- */
 #world{padding-bottom:clamp(18px,2.2vw,32px)}
+
+/* ============================================================
+   v111: stats air, opaque header, card depth, universal reveals
+   ============================================================ */
+
+/* 1. the three stat rows get real air between them, hairlines kept */
+@media(max-width:900px){
+  .scale-block{padding:clamp(26px,7.2vw,34px) 0!important}
+  .scale-block:first-child{padding-top:0!important}
+  .scale-block + .scale-block{border-top:1px solid rgba(11,74,133,.14)!important}
+}
+
+/* 2. header: solid, opaque, nothing shows through it; anchored jumps clear it */
+.nav,.nav.scrolled{
+  background:#F7FBFF!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom:1px solid rgba(11,74,133,.10)!important;
+  box-shadow:0 10px 26px -24px rgba(11,74,133,.55)!important;
+}
+html{scroll-padding-top:96px}
+section[id],article[id],.h2,.h3,.h4,.card h3,.wcard h3{scroll-margin-top:96px}
+
+/* 3. service cards: a real shadow at rest, and a whole-card motion on press */
+.card{
+  box-shadow:0 20px 44px -26px rgba(11,74,133,.42),0 3px 10px -4px rgba(11,74,133,.16)!important;
+  transition:transform 260ms cubic-bezier(.2,.9,.3,1),box-shadow 260ms ease-out!important;
+}
+.card:hover{box-shadow:0 30px 60px -30px rgba(11,74,133,.52),0 4px 12px -4px rgba(11,74,133,.18)!important}
+.card:active{transform:scale(.982)!important}
+
+/* 4. every card and every shot reveals itself when it comes into view */
+html.js .card,html.js .wcard,html.js .rev,html.js .report{
+  opacity:0;transform:translateY(22px);
+  transition:opacity 700ms ease-out,transform 700ms cubic-bezier(.2,.9,.3,1)!important;
+  will-change:opacity,transform;
+}
+html.js .card.in,html.js .wcard.in,html.js .rev.in,html.js .report.in{
+  opacity:1!important;transform:none!important;
+}
+html.js .wcard .shot img,html.js .card .shot img{
+  transform:scale(1.10);
+  transition:transform 1200ms cubic-bezier(.16,.84,.24,1)!important;
+}
+html.js .wcard.in .shot img,html.js .card.in .shot img{transform:scale(1)!important}
+
+/* 5. map: even flag grid, dead gap closed, entrance animation */
+#world{padding-bottom:clamp(6px,.8vw,10px)!important}
+#world + section.sec{padding-top:clamp(26px,3.4vw,44px)!important}
+.ctyline{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px 10px!important;align-items:center!important;justify-items:start!important;
+  max-width:340px;margin-left:auto!important;margin-right:auto!important}
+.cyl{display:flex!important;align-items:center!important;gap:9px!important;white-space:nowrap!important}
+@media(min-width:760px){
+  .ctyline{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:520px}
+}
+html.js .world-map .pcty{opacity:0}
+html.js .world-map.live .pcty{animation:pctyin .95s cubic-bezier(.2,1.14,.3,1) forwards}
+html.js .world-map.live .pcty--ca{animation-delay:.05s}
+html.js .world-map.live .pcty--us{animation-delay:.20s}
+html.js .world-map.live .pcty--gb{animation-delay:.35s}
+html.js .world-map.live .pcty--de{animation-delay:.50s}
+html.js .world-map.live .pcty--es{animation-delay:.65s}
+html.js .world-map.live .pcty--ng{animation-delay:.80s}
+html.js .ctyline .cyl{opacity:0;transform:translateY(10px)}
+html.js .ctyline.live .cyl{opacity:1;transform:none;
+  transition:opacity 520ms ease-out,transform 560ms cubic-bezier(.2,.9,.3,1)}
+html.js .ctyline.live .cyl:nth-child(1){transition-delay:0ms}
+html.js .ctyline.live .cyl:nth-child(2){transition-delay:70ms}
+html.js .ctyline.live .cyl:nth-child(3){transition-delay:140ms}
+html.js .ctyline.live .cyl:nth-child(4){transition-delay:210ms}
+html.js .ctyline.live .cyl:nth-child(5){transition-delay:280ms}
+html.js .ctyline.live .cyl:nth-child(6){transition-delay:350ms}
+
+/* 6. the +12 tile: same shape as a flag chip, so the row reads 6 + 12 = 18 */
+.cyl--more .cyl-f--more{
+  display:grid!important;place-items:center!important;
+  width:22px;height:15px;border-radius:3px;
+  background:#0B4A85;color:#fff;
+  font:700 8.5px/1 Inter,sans-serif;letter-spacing:.02em;
+  box-shadow:0 2px 6px -3px rgba(11,74,133,.5);
+}
+.cyl--more{color:#5B7189!important}
