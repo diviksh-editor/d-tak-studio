@@ -786,7 +786,10 @@
   function reveal(el){ if(el) el.classList.add('in'); }
   function check(){
     els.forEach(function(el){
-      if(!el.classList.contains('in') && inView(el, 0.96)) reveal(el);
+      if(el.classList.contains('in')) return;
+      // 1.5 screens of slack: anything close to the viewport reveals now, so a
+      // missed observer can never leave a card invisible on screen
+      if(inView(el, 1.5)) reveal(el);
     });
   }
   // stagger each card inside its own group so they arrive one after another
@@ -814,6 +817,10 @@
     check();
     if(++n > 40) clearInterval(t);
   }, 700);
+  // hard backstop: after a few seconds nothing on the page may still be hidden,
+  // whether or not it has been scrolled to. Visible with no animation beats blank.
+  setTimeout(function(){ els.forEach(reveal); }, 4000);
+  setTimeout(function(){ els.forEach(reveal); }, 9000);
 })();
 
 /* --- map entrance: the map settles in and the flag row follows, only when seen --- */
@@ -838,4 +845,22 @@
   window.addEventListener('resize', go);
   go();
   var n = 0, t = setInterval(function(){ go(); if(++n > 40) clearInterval(t); }, 700);
+})();
+
+/* v126: fixed masked blur layer behind the transparent header */
+(function(){
+  function build(){
+    var nav=document.querySelector('.nav');
+    if(!nav||document.querySelector('.nav-blur')) return;
+    var d=document.createElement('div');
+    d.className='nav-blur'; d.setAttribute('aria-hidden','true');
+    document.body.appendChild(d);
+    function size(){ d.style.height=(nav.offsetHeight+30)+'px'; }
+    size();
+    if(window.ResizeObserver){ new ResizeObserver(size).observe(nav); }
+    window.addEventListener('resize',size);
+    window.addEventListener('orientationchange',size);
+    setTimeout(size,600); setTimeout(size,2000);
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',build); } else { build(); }
 })();
