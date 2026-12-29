@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>D-Tak Studio. Build. Optimize. Scale.</title>
 <meta name="description" content="High-performance e-commerce and digital growth studio trusted worldwide.">
-<script>document.documentElement.className+=" js";/* v135: no intro overlay - the hero is painted from the first frame */</script>
-<link rel="stylesheet" href="style.css?v=135">
+<script>document.documentElement.className+=" js";/* v136: static page - only the Web & Tech tag row and the results graph animate */</script>
+<link rel="stylesheet" href="style.css?v=136">
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
@@ -415,6 +415,43 @@
   </div>
 </footer>
 
-<script src="app.js?v=135"></script>
+<script src="app.js?v=136"></script>
+
+<script>/* v136: the page is static. Only the Web & Tech tag row and the results graph animate. */
+(function(){
+  var A = window.Element && Element.prototype.animate;
+  function kept(el){
+    if(!el || !el.closest) return false;
+    if(el.hasAttribute && el.hasAttribute('data-bar')) return true;
+    return !!el.closest('.tags');
+  }
+  if (A) {
+    Element.prototype.animate = function(frames, opts){
+      if (kept(this)) return A.apply(this, arguments);
+      var o = {}, k;
+      for (k in (opts||{})) o[k] = opts[k];
+      o.duration = 0; o.delay = 0;
+      return A.call(this, frames, o);
+    };
+  }
+  function rest(){
+    var sel = '.rv,.mv,.rev,.card,.wcard,.stat,.res,.panel,.audit,.head,.q,.report,.shot,.closing-shot';
+    var els = document.querySelectorAll(sel);
+    for (var i=0;i<els.length;i++){ els[i].classList.add('in','live'); }
+    document.documentElement.classList.add('ready','static');
+    var tags = null, hs = document.querySelectorAll('.card .h3');
+    for (var j=0;j<hs.length;j++){
+      if(/Web\s*&\s*Tech/i.test(hs[j].textContent)){ tags = hs[j].parentNode.querySelector('.tags'); break; }
+    }
+    if (tags && 'IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if(e.isIntersecting){ tags.classList.add('tags-in'); io.disconnect(); } });
+      }, {threshold:0.35});
+      io.observe(tags);
+    } else if (tags){ tags.classList.add('tags-in'); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rest);
+  else rest();
+})();</script>
 </body>
 </html>
