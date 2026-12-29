@@ -1616,7 +1616,7 @@ html.js .wcard .body.in{
   animation-delay:calc(var(--i,0) * 70ms);
 }
 @keyframes rvIn{
-  from{transform:translateY(84px) scale(.945)}
+  from{transform:translateY(28px) scale(.93)}
   to{transform:none}
 }
 /* soft diffuse card shadow: no dark edge, no dark corner */
@@ -1682,7 +1682,7 @@ html.js .values.values span,html.js .wcard.wcard .body{
    the card slides 84px and scales to 1 while staying fully opaque. */
 html.js .rv-pre.rv-pre.rv-pre{
   opacity:1!important;
-  transform:translateY(84px) scale(.945)!important;
+  transform:translateY(28px) scale(.93)!important;
   transition:none!important;
 }
 html.js .rv-pre.rv-pre.rv-go.rv-go{
@@ -1695,5 +1695,5 @@ html.js .rv-pre.rv-pre.rv-go.rv-go{
 /* v133: the .mv motion blocks rest visible; entry motion is transform-only */
 html.js .mv,html.js .rev.rv{opacity:1!important;transform:none}
 html.js .mv.in{animation:mvIn 620ms cubic-bezier(.22,.68,.16,1) backwards!important}
-@keyframes mvIn{from{transform:translateY(28px)}to{transform:none}}
+@keyframes mvIn{from{transform:translateY(14px)}to{transform:none}}
 html.js .rev.rv.in{opacity:1!important}
