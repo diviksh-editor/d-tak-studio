@@ -279,6 +279,8 @@
 
   /* ---------- progress ---------- */
   var N = STOPS.length, painted = null, activeNow = -1, popWanted = false;
+  /* one clean arrival per country: fade out in place, swap, fade in at the final spot */
+  var phase = 'in', fade = 1, pendingIdx = -1, frozenPos = new THREE.Vector3();
 
   function apply(p){
     p = Math.max(0, Math.min(1, p));
@@ -293,8 +295,17 @@
     if (activeNow !== idx){
       var prev = activeNow;
       activeNow = idx;
-      drawFlag(STOPS[idx].flag);
-      if (tag){ tag.textContent = STOPS[idx].name; }
+      if (prev < 0){
+        /* first country: no crossfade, just arrive */
+        drawFlag(STOPS[idx].flag);
+        if (tag){ tag.textContent = STOPS[idx].name; }
+        phase = 'in'; fade = 0;
+      } else {
+        /* hold the outgoing pair where it is, then swap once the globe has settled */
+        pendingIdx = idx;
+        frozenPos.copy(flagGroup.position);
+        phase = 'out';
+      }
       if (prev >= 0 && prev !== idx) buildLink(STOPS[prev], STOPS[idx]);
     }
     flagGroup.scale.setScalar(FS * (0.6 + 0.4 * popT));
@@ -318,32 +329,65 @@
     if (!inView){ requestAnimationFrame(frame); return; }
     idle += dt;
     world.quaternion.slerp(targetQ, 1 - Math.pow(0.0015, dt));
-    var settled = world.quaternion.angleTo(targetQ) < 0.012;
+    var settled = world.quaternion.angleTo(targetQ) < 0.004;
     world.updateMatrixWorld();
 
-    flagGroup.visible = popWanted && settled;
-    /* place the flag at the landed point */
+    /* crossfade state machine */
+    if (phase === 'out'){
+      fade -= dt / 0.14;
+      if (fade <= 0){
+        fade = 0;
+        phase = 'wait';
+        if (pendingIdx >= 0){
+          drawFlag(STOPS[pendingIdx].flag);
+          if (tag){ tag.textContent = STOPS[pendingIdx].name; }
+        }
+      }
+    } else if (phase === 'wait'){
+      if (settled){ phase = 'in'; }
+    } else if (phase === 'in'){
+      fade += dt / 0.30;
+      if (fade >= 1){ fade = 1; phase = 'idle'; }
+    }
+
+    flagGroup.visible = (popWanted || phase === 'out') && fade > 0.005 && phase !== 'wait';
+    /* place the flag at the landed point, or hold it while fading out */
     if (flagGroup.visible && activeNow >= 0){
       var s = STOPS[activeNow];
       var local = toVec(s.lat, s.lon, R);
-      tmp.copy(local).applyMatrix4(world.matrixWorld);
+      if (phase === 'in' || phase === 'idle'){
+        /* use the settled orientation so the pair appears exactly where it will stay */
+        tmp.copy(local).applyQuaternion(targetQ).add(world.position);
+      } else {
+        tmp.copy(local).applyMatrix4(world.matrixWorld);
+      }
       nrm.copy(local).normalize().applyQuaternion(world.quaternion);
-      flagGroup.position.copy(tmp);
+      if (phase === 'out' || phase === 'wait'){ flagGroup.position.copy(frozenPos); }
+      else { flagGroup.position.copy(tmp); }
       flagGroup.quaternion.identity();
       pole.scale.set(1, POLE_H, 1); pole.position.set(0, POLE_H / 2, 0);
       poleHalo.scale.set(1, POLE_H, 1); poleHalo.position.set(0, POLE_H / 2, 0);
       flagMesh.visible = flagGroup.visible;
-      flagMesh.position.copy(tmp).add(new THREE.Vector3(0, POLE_H - FLAG_H / 2 - 0.015 * FS, 0));
+      pole.material.opacity = fade;
+      poleHalo.material.opacity = 0.95 * fade;
+      flagMesh.material.opacity = fade;
+      flagMesh.position.copy(flagGroup.position).add(new THREE.Vector3(0, POLE_H - FLAG_H / 2 - 0.015 * FS, 0));
       flagMesh.scale.setScalar(1);
       flagMesh.lookAt(camera.position);
       if (!STATIC) flagT += dt;
       waveFlag(flagT);
       if (tag){
-        var proj = tmp.clone().project(camera);
+        var proj = flagGroup.position.clone().project(camera);
         var x = (proj.x * 0.5 + 0.5) * wrap.clientWidth;
         var y = (-proj.y * 0.5 + 0.5) * wrap.clientHeight;
+        /* keep the country label clear of the heading above the globe */
+        var hd = document.querySelector('.globe-head');
+        if (hd){
+          var hb = hd.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top + 14;
+          if (y < hb) y = hb;
+        }
         tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,9px)';
-        tag.style.opacity = (proj.z < 1 && settled) ? 1 : 0;
+        tag.style.opacity = (proj.z < 1) ? fade : 0;
       }
     }
 
