@@ -304,8 +304,18 @@
   var clock = new THREE.Clock(), idle = 0;
   var tmp = new THREE.Vector3(), nrm = new THREE.Vector3(), up = new THREE.Vector3(0,1,0);
 
+  var inView = true;
+  function checkView(){
+    var r = wrap.getBoundingClientRect();
+    inView = r.bottom > -240 && r.top < (window.innerHeight + 240);
+  }
+  window.addEventListener('scroll', checkView, {passive:true});
+  window.addEventListener('resize', checkView, {passive:true});
+  checkView();
+
   function frame(){
     var dt = Math.min(clock.getDelta(), 0.05);
+    if (!inView){ requestAnimationFrame(frame); return; }
     idle += dt;
     world.quaternion.slerp(targetQ, 1 - Math.pow(0.0015, dt));
     var settled = world.quaternion.angleTo(targetQ) < 0.012;

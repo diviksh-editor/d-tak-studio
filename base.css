@@ -682,7 +682,7 @@ section{position:relative}
   background-image:radial-gradient(#002868 1.7px,transparent 2px);background-size:15px 15px;opacity:.20;
   -webkit-mask-image:radial-gradient(closest-side,#000 0%,#000 34%,rgba(0,0,0,.45) 62%,transparent 82%);
   mask-image:radial-gradient(closest-side,#000 0%,#000 34%,rgba(0,0,0,.45) 62%,transparent 82%);
-  filter:blur(.5px)}
+}
 @media (max-width:760px){
   .dotfield{right:2%;top:5%;width:70vw;height:70vw;opacity:.15;background-size:13px 13px}
 }
