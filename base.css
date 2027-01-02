@@ -84,11 +84,11 @@ em{font-family:'Inter',sans-serif;font-style:normal;font-weight:700;letter-spaci
 .stars svg{width:14px;height:14px;fill:var(--accent)}
 
 .hero-art{position:relative;height:600px;display:grid;place-items:center}
-.disc{position:absolute;left:50%;top:50%;width:520px;height:620px;margin:-330px 0 0 -260px;border-radius:260px 260px 0 0;z-index:0;
+.disc{display:none!important}
   background:radial-gradient(circle at 34% 26%,#FFFFFF 0%,#EAF5F1 44%,#CFE6E0 100%);
   box-shadow:inset -14px -20px 40px rgba(11,90,80,.10)}
 .portrait{position:absolute;left:50%;top:50%;width:380px;height:480px;margin:-260px 0 0 -190px;z-index:2;
-  border-radius:190px 190px 0 0;overflow:hidden;background:var(--surface);
+  border-radius:20px;overflow:hidden;background:var(--surface);
   box-shadow:0 46px 80px -44px rgba(10,26,51,.55),0 2px 0 rgba(255,255,255,.9) inset}
 .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 
@@ -502,7 +502,7 @@ em{font-family:'Inter',sans-serif;font-style:normal;font-weight:700;letter-spaci
 /* ---------- responsive ---------- */
 @media (max-width:1080px){
   .hero-art{height:520px}
-  .portrait{width:320px;height:400px;margin:-200px 0 0 -160px;border-radius:160px 160px 0 0}
+  .portrait{width:320px;height:400px;margin:-200px 0 0 -160px;border-radius:16px}
   .disc{width:400px;height:400px;margin:-200px 0 0 -200px}
   .svc-grid,.wk-grid,.q-grid,.post-grid{grid-template-columns:repeat(2,1fr)}
   .res-grid{grid-template-columns:repeat(2,1fr);gap:34px 26px}
@@ -539,7 +539,7 @@ em{font-family:'Inter',sans-serif;font-style:normal;font-weight:700;letter-spaci
   .lede{font-size:15.5px}
   .hero-actions{flex-direction:column;align-items:flex-start;gap:18px}
   .hero-art{height:420px}
-  .portrait{width:262px;height:330px;margin:-165px 0 0 -131px;border-radius:131px 131px 0 0}
+  .portrait{width:262px;height:330px;margin:-165px 0 0 -131px;border-radius:14px}
   .disc{width:320px;height:320px;margin:-160px 0 0 -160px}
   .fc-a{top:26px;left:-4px;width:146px;padding:11px 13px}
   .fc-b{right:-4px;bottom:64px;width:158px;padding:11px 13px}
@@ -689,3 +689,49 @@ section{position:relative}
 /* single wide review card */
 #reviews .q-track{display:block}
 #reviews figure.quote{max-width:none;width:100%}
+
+/* ---------- mobile: nothing may exceed the viewport ---------- */
+html,body{max-width:100%;overflow-x:hidden}
+@media (max-width:760px){
+  /* services strip scrolls inside its own box, first item whole */
+  .strip-inner{overflow:hidden}
+  .marquee{overflow-x:auto;-webkit-overflow-scrolling:touch;mask-image:none;-webkit-mask-image:none;scrollbar-width:none}
+  .marquee::-webkit-scrollbar{display:none}
+  .marquee-track{animation:none;transform:none;padding-left:2px}
+
+  /* engine band: one card per row, full width, no horizontal track */
+  .clay-pin{height:auto!important;padding:64px 0 72px}
+  .clay-pin .clay-in,.clay-pin .clay-track{display:block!important;transform:none!important;padding:0 18px!important;gap:0!important}
+  .clay-card{width:100%!important;flex:none!important;margin-bottom:18px;filter:none!important;opacity:1!important}
+  .clay-stage{height:200px}
+
+  /* hero stat cards sit inside the frame */
+  .fc-a{left:0!important;top:14px!important}
+  .fc-b{right:0!important;bottom:26px!important}
+
+  /* globe band: one tight block */
+  .globe-sec{height:260vh}
+  .globe-in{padding-top:24px}
+  .globe-head{font-size:min(11vw,44px)}
+
+  /* reviews: single card */
+  #reviews .q-track{display:block!important}
+}
+
+@media (max-width:760px){
+  .hero{padding-top:150px}
+  .fc{display:none!important}
+  .clay.sphere{display:none!important}
+  .globe-line{white-space:normal!important;font-size:12px;line-height:1.7;padding:0 6px;margin-left:0;margin-right:0}
+  .globe-line i{margin:0 6px}
+  figure.quote{max-width:100%!important}
+  .wk,.res,.q-track{max-width:100%}
+}
+
+@media (max-width:420px){
+  .portrait{width:240px;height:300px;margin:-150px 0 0 -120px}
+  #reviews .q-track{padding:0 16px!important}
+  figure.quote{width:100%!important;max-width:100%!important}
+}
+#reviews .q-track{padding:0 24px}
+figure.quote{width:100%;max-width:100%}
