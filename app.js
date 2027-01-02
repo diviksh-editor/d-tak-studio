@@ -148,18 +148,28 @@
     /* cards step in from the side, one per scroll step; object drops with its shadow */
     var cards = gsap.utils.toArray('.clay-card');
     var smooth = function(t){ t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); };
-    cards.forEach(function(card,i){
-      gsap.set(card, {x: (i%2 ? 150 : -150), opacity:0});
-      var art = card.querySelector('.art');
-      if (art) gsap.set(art, {y:-130, opacity:0});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cards.forEach(function(card){
+      card.style.transformOrigin = '50% 60%';
+      card.style.willChange = 'transform, filter, opacity';
     });
     var paintCards = function(p){
+      if (reduced) return;
+      /* the centre card is the one in focus; the sides sit blurred and dim */
+      var focus = Math.max(0, Math.min(1, p)) * (cards.length - 1);
       cards.forEach(function(card,i){
-        var start = 0.04 + i*0.155, dur = 0.17;
-        var e = smooth((p - start)/dur);
-        gsap.set(card, {x:(i%2 ? 150 : -150)*(1-e), opacity:(0.02 + 0.98*e)});
+        var d = i - focus, ad = Math.abs(d);
+        var near = Math.max(0, 1 - Math.min(ad, 1));
+        var e = near*near*(3-2*near);
+        var blur = Math.min(ad, 2) * 2.4;
+        card.style.filter = blur > 0.06 ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+        card.style.transform = 'translateX(' + (-d*26).toFixed(1) + 'px) scale(' + (0.965 + 0.035*e).toFixed(3) + ')';
+        card.style.opacity = (0.42 + 0.58*e).toFixed(3);
         var art = card.querySelector('.art');
-        if (art){ var ea = smooth((p - start - 0.015)/dur); gsap.set(art, {y:-130*(1-ea), opacity:(0.02 + 0.98*ea)}); }
+        if (art){
+          art.style.transform = 'translateY(' + (-120*(1-e)).toFixed(1) + 'px)';
+          art.style.opacity = (0.10 + 0.90*e).toFixed(3);
+        }
       });
     };
     paintCards(0);

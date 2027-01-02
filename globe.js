@@ -301,10 +301,11 @@
         if (tag){ tag.textContent = STOPS[idx].name; }
         phase = 'in'; fade = 0;
       } else {
-        /* hold the outgoing pair where it is, then swap once the globe has settled */
+        /* outgoing pair leaves immediately, the new one only appears once the globe settles */
         pendingIdx = idx;
         frozenPos.copy(flagGroup.position);
         phase = 'out';
+        if (tag) tag.style.opacity = 0;
       }
       if (prev >= 0 && prev !== idx) buildLink(STOPS[prev], STOPS[idx]);
     }
@@ -387,7 +388,7 @@
           if (y < hb) y = hb;
         }
         tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,9px)';
-        tag.style.opacity = (proj.z < 1) ? fade : 0;
+        tag.style.opacity = (proj.z < 1 && (phase === 'in' || phase === 'idle')) ? fade : 0;
       }
     }
 
