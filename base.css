@@ -686,3 +686,6 @@ section{position:relative}
 @media (max-width:760px){
   .dotfield{right:2%;top:5%;width:70vw;height:70vw;opacity:.15;background-size:13px 13px}
 }
+/* single wide review card */
+#reviews .q-track{display:block}
+#reviews figure.quote{max-width:none;width:100%}
