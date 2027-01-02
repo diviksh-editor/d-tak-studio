@@ -439,7 +439,7 @@ em{font-family:'Inter',sans-serif;font-style:normal;font-weight:700;letter-spaci
 
 
 /* ---------- trusted worldwide ---------- */
-.globe-sec{position:relative;height:300vh;padding:0}
+.globe-sec{position:relative;height:470vh;padding:0}
 .globe-in{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:2px;padding:0 24px}
 .globe-head{position:absolute;left:50%;top:calc(24.5% - 34px);transform:translate(-50%,-100%);width:max-content;max-width:none;
@@ -454,7 +454,7 @@ em{font-family:'Inter',sans-serif;font-style:normal;font-weight:700;letter-spaci
 .static .globe-in{position:relative;height:auto;padding:112px 24px 96px}
 .static .globe-stage{height:600px}
 @media (max-width:900px){
-  .globe-sec{height:270vh}
+  .globe-sec{height:430vh}
   .globe-in{height:100svh;padding:0 18px}
   .globe-head{position:static;transform:none;font-size:min(12.5vw,56px);white-space:normal;width:100%;
     line-height:.96;text-align:center;margin:0}
@@ -664,22 +664,8 @@ section{position:relative}
     var(--accent) calc(var(--sweep) * .84) var(--sweep),
     transparent var(--sweep) 360deg)}
 .js .donut{--sweep:0deg}
-.js .sec-in .donut{animation:ringsweep 1.9s cubic-bezier(.35,.75,.15,1) .15s forwards}
-@keyframes ringsweep{from{--sweep:0deg}to{--sweep:360deg}}
 @media (prefers-reduced-motion:reduce){.js .donut{--sweep:360deg}.js .sec-in .donut{animation:none}}
 
-/* generous clay-card motion */
-.js .clay-card .art{opacity:0;transform:translateY(56px) scale(.86) rotate(-5deg)}
-.js .sec-in .clay-card .art{opacity:1;transform:none;
-  transition:transform 1.05s cubic-bezier(.16,1.05,.28,1),opacity .7s ease}
-.js .sec-in .clay-card:nth-child(2) .art{transition-delay:.14s}
-.js .sec-in .clay-card:nth-child(3) .art{transition-delay:.28s}
-.js .sec-in .clay-card:nth-child(4) .art{transition-delay:.42s}
-@keyframes obfloat{from{transform:translateY(0) rotate(-2deg) scale(1)}to{transform:translateY(-16px) rotate(2.5deg) scale(1.03)}}
-.js .sec-in .clay-card .art .ob{animation:obfloat 3.6s ease-in-out infinite alternate}
-.js .sec-in .clay-card:nth-child(2) .art .ob{animation-delay:.45s}
-.js .sec-in .clay-card:nth-child(3) .art .ob{animation-delay:.9s}
-.js .sec-in .clay-card:nth-child(4) .art .ob{animation-delay:1.35s}
 @media (prefers-reduced-motion:reduce){
   .js .clay-card .art{opacity:1;transform:none}
   .js .sec-in .clay-card .art .ob{animation:none}
@@ -689,3 +675,14 @@ section{position:relative}
 
 /* ring sits bare on the band: no card, no border, no shadow */
 .clay-panel{background:none;border:0;box-shadow:none}
+
+/* dot field: moved off the globe band, scaled up, edges fade out */
+.res-sec{position:relative;overflow:clip}
+.dotfield{position:absolute;right:3%;top:7%;width:min(44vw,540px);height:min(44vw,540px);pointer-events:none;z-index:0;
+  background-image:radial-gradient(#002868 1.7px,transparent 2px);background-size:15px 15px;opacity:.20;
+  -webkit-mask-image:radial-gradient(closest-side,#000 0%,#000 34%,rgba(0,0,0,.45) 62%,transparent 82%);
+  mask-image:radial-gradient(closest-side,#000 0%,#000 34%,rgba(0,0,0,.45) 62%,transparent 82%);
+  filter:blur(.5px)}
+@media (max-width:760px){
+  .dotfield{right:2%;top:5%;width:70vw;height:70vw;opacity:.15;background-size:13px 13px}
+}

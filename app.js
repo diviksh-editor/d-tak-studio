@@ -44,21 +44,15 @@
     window.__lenis = lenis;
   }
 
-  /* ---------- hero entrance ---------- */
-  var tl = gsap.timeline({ defaults:{ ease:'power3.out' } });
-  tl.to('.badge', {opacity:1, y:0, duration:.7}, 0.05)
-    .to('.hero .eyebrow', {opacity:1, y:0, duration:.7}, 0.12)
-    .to('.hero-h1 .line > span', {yPercent:0, duration:1.05, stagger:.09, ease:'power4.out'}, 0.16)
-    .to('.lede', {opacity:1, y:0, duration:.8}, 0.55)
-    .to('.hero-actions', {opacity:1, y:0, duration:.8}, 0.66)
-    .to('.hero-proof', {opacity:1, y:0, duration:.8}, 0.76)
-    .fromTo('.hero-art', {opacity:0, scale:.94}, {opacity:1, scale:1, duration:1.2, ease:'power3.out'}, 0.2)
-    .fromTo('.portrait', {clipPath:'inset(100% 0% 0% 0%)'}, {clipPath:'inset(0% 0% 0% 0%)', duration:1.15, ease:'power3.inOut'}, 0.3)
-    .fromTo('.disc', {opacity:0, scale:.86}, {opacity:1, scale:1, duration:1.1, ease:'power3.out'}, 0.22)
-    .fromTo('.fc', {opacity:0, y:26, scale:.92}, {opacity:1, y:0, scale:1, duration:.8, stagger:.14, ease:'back.out(1.4)'}, 0.9)
-    .fromTo('.clay', {opacity:0, scale:.5}, {opacity:1, scale:1, duration:.9, stagger:.1, ease:'back.out(1.7)'}, 0.75);
-
-  gsap.set('.hero-h1 .line > span', {yPercent:110});
+  /* ---------- hero entrance: one side wave, everything together ---------- */
+  var SIDE = 120;
+  var heroRise = ['.badge','.hero .eyebrow','.lede','.hero-actions','.hero-proof'];
+  var heroArt = ['.hero-art','.disc','.fc','.clay'];
+  gsap.set(heroRise.concat(heroArt), {x:SIDE, opacity:0});
+  gsap.set('.hero-h1 .line > span', {x:SIDE, yPercent:0});
+  gsap.timeline({ defaults:{ ease:'power3.out' } })
+    .to(heroRise.concat(heroArt, ['.hero-h1 .line > span']),
+        {x:0, opacity:1, duration:1.25, stagger:.035}, 0.08);
 
   /* hero art drifts slightly on scroll */
   gsap.to('.hero-art', { yPercent:-6, ease:'none', scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true } });
@@ -106,6 +100,27 @@
   });
 
 
+  /* 38% ring: sweep tied to scroll, never completes off screen */
+  var donut = document.querySelector('#why .donut') || document.querySelector('.donut');
+  if (donut){
+    var setSweep = function(p){
+      p = Math.max(0, Math.min(1, p));
+      donut.style.setProperty('--sweep', (p*360).toFixed(1) + 'deg');
+    };
+    setSweep(0);
+    ScrollTrigger.create({
+      trigger: '#why', start:'top 88%', end:'top 22%',
+      onUpdate: function(self){ setSweep(self.progress); },
+      onRefresh: function(self){ setSweep(self.progress); }
+    });
+  }
+
+  /* section heads drift a little as they pass: more motion, nothing snappy */
+  gsap.utils.toArray('.section, .clay-pin').forEach(function(sec){
+    var head = sec.querySelector('.sec-head');
+    if (head) gsap.to(head, {y:-26, ease:'none', scrollTrigger:{ trigger:sec, start:'top bottom', end:'top top', scrub:true }});
+  });
+
   /* clay panel drift */
   gsap.to('.clay-panel .donut', { y:-24, ease:'none', scrollTrigger:{ trigger:'.clay-panel', start:'top bottom', end:'bottom top', scrub:true }});
   gsap.to('.clay-panel .sphere.big', { y:26, ease:'none', scrollTrigger:{ trigger:'.clay-panel', start:'top bottom', end:'bottom top', scrub:true }});
@@ -130,6 +145,24 @@
   var track = document.querySelector('.clay-track');
   var pin = document.querySelector('.clay-pin');
   if (track && pin){
+    /* cards step in from the side, one per scroll step; object drops with its shadow */
+    var cards = gsap.utils.toArray('.clay-card');
+    var smooth = function(t){ t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); };
+    cards.forEach(function(card,i){
+      gsap.set(card, {x: (i%2 ? 150 : -150), opacity:0});
+      var art = card.querySelector('.art');
+      if (art) gsap.set(art, {y:-130, opacity:0});
+    });
+    var paintCards = function(p){
+      cards.forEach(function(card,i){
+        var start = 0.04 + i*0.155, dur = 0.17;
+        var e = smooth((p - start)/dur);
+        gsap.set(card, {x:(i%2 ? 150 : -150)*(1-e), opacity:(0.02 + 0.98*e)});
+        var art = card.querySelector('.art');
+        if (art){ var ea = smooth((p - start - 0.015)/dur); gsap.set(art, {y:-130*(1-ea), opacity:(0.02 + 0.98*ea)}); }
+      });
+    };
+    paintCards(0);
     var dist = function(){
       return Math.max(0, track.scrollWidth - window.innerWidth + (window.innerWidth > 1180 ? (window.innerWidth-1180)/2 + 32 : 32));
     };
@@ -138,13 +171,10 @@
       ease:'none',
       scrollTrigger:{
         trigger: pin, start:'top top', end: function(){ return '+=' + (dist() + 200); },
-        pin:true, scrub:.6, anticipatePin:1, invalidateOnRefresh:true
+        pin:true, scrub:.6, anticipatePin:1, invalidateOnRefresh:true,
+        onUpdate: function(self){ paintCards(self.progress); },
+        onRefresh: function(self){ paintCards(self.progress); }
       }
-    });
-    /* cards tilt in as they pass */
-    gsap.utils.toArray('.clay-card').forEach(function(card,i){
-      gsap.from(card, { y:40, opacity:0, rotate:i%2?1.4:-1.4, duration:.9, ease:'power3.out',
-        scrollTrigger:{ trigger:card, start:'top 95%', once:true, containerAnimation:null } });
     });
   }
 

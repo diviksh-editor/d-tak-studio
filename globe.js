@@ -278,7 +278,7 @@
   }
 
   /* ---------- progress ---------- */
-  var N = STOPS.length, painted = null, activeNow = -1;
+  var N = STOPS.length, painted = null, activeNow = -1, popWanted = false;
 
   function apply(p){
     p = Math.max(0, Math.min(1, p));
@@ -289,7 +289,7 @@
     if (key !== painted){ paint(key); painted = key; }
 
     targetQ = facingFor(STOPS[idx]);
-    flagGroup.visible = popT > 0.15;
+    popWanted = popT > 0.15;
     if (activeNow !== idx){
       var prev = activeNow;
       activeNow = idx;
@@ -308,9 +308,10 @@
     var dt = Math.min(clock.getDelta(), 0.05);
     idle += dt;
     world.quaternion.slerp(targetQ, 1 - Math.pow(0.0015, dt));
-    world.rotateY(Math.sin(idle * 0.32) * 0.0006);
+    var settled = world.quaternion.angleTo(targetQ) < 0.012;
     world.updateMatrixWorld();
 
+    flagGroup.visible = popWanted && settled;
     /* place the flag at the landed point */
     if (flagGroup.visible && activeNow >= 0){
       var s = STOPS[activeNow];
@@ -332,12 +333,12 @@
         var x = (proj.x * 0.5 + 0.5) * wrap.clientWidth;
         var y = (-proj.y * 0.5 + 0.5) * wrap.clientHeight;
         tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,9px)';
-        tag.style.opacity = proj.z < 1 ? 1 : 0;
+        tag.style.opacity = (proj.z < 1 && settled) ? 1 : 0;
       }
     }
 
     if (linkReady && linkMesh && linkShadow){
-      linkT = Math.min(1, linkT + dt / 1.15);
+      linkT = Math.min(1, linkT + dt / 2.15);
       var total = linkMesh.geometry.index ? linkMesh.geometry.index.count : 0;
       var n = Math.max(0, Math.floor(total * linkT));
       linkMesh.geometry.setDrawRange(0, n);
